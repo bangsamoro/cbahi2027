@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMS evidence portal</title>
+<meta name="claude:search" content="Includes a Manage links view to add, edit and delete links. A searchable portal listing every Facility Management and Safety (FMS) standard and sub-standard from the CBAHI national hospital standards. Also lists the Leadership standards shared with FMS, with required documents and internal survey results. Each standard and sub-standard has a folder button that opens its shared evidence folder. Bright blue header with search and area filters, then cards grouped by area such as fire safety, security and utilities. Like an accreditation evidence index.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   HOW TO ADD ONEDRIVE LINKS: scroll to the LINKS object at the top of the
+   <script> near the end of this file. Replace each "#" with the folder's
+   OneDrive share URL. Anything left as "#" shows as a temporary link.
+   ===================================================================== */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c161c);--card:light-dark(#ffffff,#122029);--ink:light-dark(#000000,#eef2f4);--muted:light-dark(#4f6370,#a9bac4);--line:light-dark(#dcd8c6,#24343e);--green:light-dark(#0084bd,#0a5f86);--lime:#e3e0d2;--coral:#c8102e;--soft:light-dark(#f3f1e9,#16262f);--acc:light-dark(#006a98,#6cc4ea);--grey:#748995}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Sans 3",system-ui,sans-serif;font-weight:700;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--green);color:#fff}
+header .kick{color:var(--lime);font-weight:500;margin:0 0 10px}
+header h1{font-size:clamp(32px,5vw,52px);line-height:1.05}
+header p.lead{max-width:62ch;color:#fff;margin:14px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:28px 0 0;padding:18px 0 0;border-top:1px solid #ffffff2e}
+.stat b{display:block;font:700 clamp(28px,4vw,40px)/1 "Source Sans 3",sans-serif;color:#fff}
+.stat span{color:#fff;font-size:15px}
+.meter{height:8px;background:#ffffff22;border-radius:8px;margin-top:10px;overflow:hidden;width:min(260px,60vw)}
+.meter i{display:block;height:100%;background:var(--lime);width:0}
+.tools{margin-top:28px;display:grid;gap:12px}
+.search{display:flex;align-items:center;gap:10px;background:#fff;color:#13201c;border-radius:12px;padding:0 14px;max-width:720px}
+.search svg{flex:none;opacity:.6}
+.search input{flex:1;border:0;outline:0;font:17px "Source Sans 3",sans-serif;height:52px;background:transparent;color:inherit}
+.search:focus-within{box-shadow:0 0 0 3px var(--lime)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px "Source Sans 3",sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #ffffff80;background:transparent;color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--lime);color:#00405c;border-color:var(--lime)}
+.chip:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #000;box-shadow:0 0 0 5px #fff;outline-offset:2px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row2 .lbl{color:#fff;font-weight:600;font-size:14px;margin-right:4px}
+nav.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.jump .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav.jump a{flex:none;font-size:14px;text-decoration:none;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+.area{margin-bottom:40px}
+.area h2{font-size:clamp(22px,3vw,28px);display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:16px}
+.area h2 small{font:500 15px "Source Sans 3",sans-serif;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid #0084bd;border-radius:6px;overflow:hidden}
+.top{display:flex;gap:14px;padding:16px}
+.fold{flex:none;width:56px;height:56px;border-radius:6px;display:grid;place-items:center;background:#0084bd;color:#fff;text-decoration:none}
+.fold.tmp{background:var(--soft);color:var(--acc);border:1px dashed var(--acc)}
+.fold.sm{width:44px;height:44px;border-radius:10px}
+.meta{flex:1}
+.code{font:700 15px "Source Sans 3",sans-serif;color:var(--acc)}
+.card h3{font-size:19px;line-height:1.25;margin:2px 0 4px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--muted)}
+.tag.esr{background:var(--coral);color:#fff}
+.tag.tmp{border:1px dashed var(--muted);background:transparent}
+.tag.ok{background:var(--lime);color:#00405c}
+.tag.met{background:#e3f1f8;color:#00557a}.tag.pm{background:var(--coral);color:#fff}
+.det{margin-top:6px;font-size:15px;color:var(--muted)}.det b{color:var(--ink);font-weight:600}
+.cm{margin-top:8px;padding:8px 12px;border-left:3px solid var(--coral);background:var(--soft);font-size:15px;white-space:pre-line}
+.docs{margin:8px 0 0;padding:0;list-style:none}.docs li{display:block!important;border:0!important;padding:6px 0!important;font-size:15px}.docs b{display:block;color:var(--ink)}.docs span{color:var(--muted)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:15px;color:var(--acc);min-height:44px;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+ul.subs{list-style:none;margin:0;padding:0 16px 12px}
+ul.subs li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+ul.subs li:first-child{border-top:0}
+ul.subs .code{display:block;font-size:13px}
+ul.subs .txt{flex:1;font-size:15px}
+mark{background:var(--lime);color:#13201c;border-radius:3px}
+.empty{padding:40px 0;color:var(--muted);text-align:center}
+footer{background:var(--soft);border-top:1px solid var(--line)}
+footer h2{font-size:24px;margin-bottom:12px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px}
+footer p,footer li{color:var(--muted);font-size:15px}
+footer code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+.ctl{display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px}
+.btn{font:600 15px "Source Sans 3",sans-serif;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.topnav{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.topnav a{color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:6px;border:1px solid #ffffff80;min-height:40px}
+.topnav a[aria-current=page]{background:var(--lime);color:#00405c;border-color:var(--lime)}
+.ah{font-size:clamp(26px,3.5vw,36px);margin-bottom:8px}
+.ap{color:var(--muted);max-width:75ch;margin:6px 0}
+.st{font-weight:600;color:var(--acc)}.st.bad{color:var(--coral)}
+.atools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.search.sm{border:1px solid var(--line);flex:1 1 260px;background:var(--card);color:var(--ink)}
+.search.sm input{height:46px}
+.sel{font:16px "Source Sans 3",sans-serif;height:48px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.bulk{border:1px solid var(--line);border-radius:6px;margin-bottom:16px;background:var(--card)}
+.bulk[open]{padding-bottom:12px}.bulk>p,.bulk>textarea,.bulk>.row3{margin-inline:16px}
+textarea{width:calc(100% - 32px);font:15px/1.4 ui-monospace,monospace;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row3{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.btn.pri{background:#0084bd;color:#fff;border-color:#0084bd}
+.btn.del{color:var(--coral)}.btn.del.arm{background:var(--coral);color:#fff;border-color:var(--coral)}
+.btn:disabled{opacity:.45;cursor:default}
+table.at{width:100%;border-collapse:collapse;font-size:15px}
+.at th{text-align:start;font-weight:700;padding:10px 8px;border-bottom:2px solid #0084bd;white-space:nowrap}
+.at td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.at td:first-child{font-weight:700;color:var(--acc);white-space:nowrap}
+.at tr.std td{background:var(--soft)}
+.at td:nth-child(2){max-width:420px}
+.at input{width:100%;min-width:220px;font:16px "Source Sans 3",sans-serif;height:44px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.at input.dirty{border-color:#0084bd;box-shadow:0 0 0 2px #0084bd33}
+.at input.err{border-color:var(--coral)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.meta2{font-size:13px;color:var(--muted);margin-top:4px}
+@media(max-width:600px){.at input{min-width:0}.at td:first-child{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <nav class="topnav" aria-label="Views"><a href="#" id="navP" aria-current="page">Evidence portal</a><a href="#admin" id="navA">Manage links</a></nav>
+  <p class="kick">CBAHI 2027 accreditation · Facility Management and Safety</p>
+  <h1>FMS evidence portal</h1>
+  <p class="lead">Every FMS standard and sub-standard, plus the Leadership standards shared with FMS, each with its own shared folder. Open a folder to upload evidence and remarks for that requirement.</p>
+  <div class="stats">
+   <div class="stat"><b id="nStd">39</b><span>FMS standards</span></div>
+   <div class="stat"><b id="nSub">162</b><span>FMS sub-standards</span></div>
+   <div class="stat"><b id="nLd">34</b><span>shared LD sub-standards</span></div>
+   <div class="stat"><b id="nGap">1</b><span>internal survey findings</span></div>
+   <div class="stat"><b id="nLinked">0</b><span>folders linked</span><div class="meter"><i id="meter"></i></div></div>
+  </div>
+  <div class="tools" id="ptools">
+   <label class="search" for="q">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search by code or keyword, e.g. FMS.20 or generator" autocomplete="off">
+   </label>
+   <div class="row2"><span class="lbl">Area</span><div class="chips" id="areas"></div></div>
+   <div class="row2"><span class="lbl">Show</span><div class="chips" id="views">
+    <button class="chip" data-v="all" aria-pressed="true">All</button>
+    <button class="chip" data-v="esr" aria-pressed="false">Essential safety requirements</button>
+    <button class="chip" data-v="tmp" aria-pressed="false">Folder not linked yet</button>
+    <button class="chip" data-v="gap" aria-pressed="false">Internal survey findings</button>
+   </div></div>
+  </div>
+ </div>
+</header>
+<nav class="jump"><div class="scroll" id="jump"></div></nav>
+<main class="band"><div class="wrap">
+ <div class="ctl"><button class="btn" id="expand">Expand all</button><button class="btn" id="collapse">Collapse all</button></div>
+ <div id="list"></div>
+</div></main>
+<section class="band" id="adm" hidden><div class="wrap">
+ <h2 class="ah">Manage folder links</h2>
+ <p class="ap">Paste the OneDrive share link for any standard or sub-standard and press Save. Delete removes the link and the folder goes back to "Temporary link". Changes show on the portal straight away for everyone. Only people with edit access to this page can save.</p>
+ <p class="st" id="aSt" role="status">Connecting to the link store…</p>
+ <div class="atools">
+  <label class="search sm" for="aq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="aq" type="search" placeholder="Search code or text" autocomplete="off"></label>
+  <select id="af" class="sel"><option value="all">All codes</option><option value="set">Linked</option><option value="unset">Not linked yet</option></select>
+  <select id="aa" class="sel"><option value="All">All areas</option></select>
+ </div>
+ <details class="bulk"><summary>Bulk add or update links</summary>
+  <p class="ap">One per line: code, then a comma or tab, then the link. For example <code>FMS.20.4, https://…</code>. You can paste two columns straight from Excel.</p>
+  <textarea id="bt" rows="6" placeholder="FMS.1, https://…&#10;FMS.1.1, https://…"></textarea>
+  <div class="row3"><button class="btn pri" id="bgo">Import links</button><span id="bmsg" class="ap"></span></div>
+ </details>
+ <p class="ap" id="aCount"></p>
+ <div class="scroll"><table class="stack at"><thead><tr><th>Code</th><th>Requirement</th><th>OneDrive folder link</th><th>Actions</th></tr></thead><tbody id="ab"></tbody></table></div>
+</div></section>
+<footer class="band"><div class="wrap cols">
+ <div>
+  <h2>How to use the folders</h2>
+  <ul>
+   <li>Click the folder icon beside a standard for its main evidence folder, or beside a sub-standard for that requirement's folder.</li>
+   <li>A dashed folder with a "Temporary link" tag has no OneDrive folder yet.</li>
+   <li>Name files with the code first, for example <code>FMS.20.4 Extinguisher inspection Jan 2027.pdf</code>.</li>
+  </ul>
+ </div>
+ <div>
+  <h2>About this list</h2>
+  <p>FMS codes follow the FMS chapter of the CBAHI National Hospital Standards, 3rd edition (39 standards; essential safety requirements FMS.9 and FMS.32). FMS sub-standard text is a short summary for navigation, not the official wording.</p>
+  <p>Leadership (LD) standards shared with FMS use the exact wording, activities, required documents, results and comments from the 2026 internal CBAHI survey sheet. Results: 2 = met, 1 = partially met, 0 = not met.</p>
+  <p>To add or change links, open <a href="#admin">Manage links</a>. Links saved there override the built-in <code>LINKS</code> list in the page source.</p>
+ </div>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ======================= ONEDRIVE FOLDER LINKS =======================
+   Replace "#" with the OneDrive share URL for each folder.
+   Example:  "FMS.1": "https://yourorg-my.sharepoint.com/:f:/g/personal/...",
+   Keys are standard (FMS.n) and sub-standard (FMS.n.m) codes.
+   ==================================================================== */
+const LINKS = {
+  "FMS.1": "#",   // Facility management and safety program
+  "FMS.1.1": "#",
+  "FMS.1.2": "#",
+  "FMS.1.3": "#",
+  "FMS.1.4": "#",
+  "FMS.1.5": "#",
+  "FMS.2": "#",   // Qualified program director
+  "FMS.2.1": "#",
+  "FMS.2.2": "#",
+  "FMS.2.3": "#",
+  "FMS.2.4": "#",
+  "FMS.2.5": "#",
+  "FMS.3": "#",   // Safety committee
+  "FMS.3.1": "#",
+  "FMS.3.2": "#",
+  "FMS.3.3": "#",
+  "FMS.3.4": "#",
+  "FMS.3.5": "#",
+  "FMS.4": "#",   // Laws, regulations and licenses
+  "FMS.4.1": "#",
+  "FMS.4.2": "#",
+  "FMS.4.3": "#",
+  "FMS.5": "#",   // Construction, renovation and demolition
+  "FMS.5.1": "#",
+  "FMS.5.2": "#",
+  "FMS.6": "#",   // Warning and directional signs
+  "FMS.6.1": "#",
+  "FMS.6.2": "#",
+  "FMS.7": "#",   // Accessibility and special needs
+  "FMS.7.1": "#",
+  "FMS.7.2": "#",
+  "FMS.7.3": "#",
+  "FMS.7.4": "#",
+  "FMS.8": "#",   // Physical safety in high-risk areas
+  "FMS.8.1": "#",
+  "FMS.8.2": "#",
+  "FMS.8.3": "#",
+  "FMS.9": "#",   // Radiation safety
+  "FMS.9.1": "#",
+  "FMS.9.2": "#",
+  "FMS.9.3": "#",
+  "FMS.9.4": "#",
+  "FMS.9.5": "#",
+  "FMS.10": "#",   // Security of the environment
+  "FMS.10.1": "#",
+  "FMS.10.2": "#",
+  "FMS.10.3": "#",
+  "FMS.10.4": "#",
+  "FMS.11": "#",   // Bomb threat
+  "FMS.11.1": "#",
+  "FMS.11.2": "#",
+  "FMS.12": "#",   // Aggressive situations and panic alarms
+  "FMS.12.1": "#",
+  "FMS.12.2": "#",
+  "FMS.12.3": "#",
+  "FMS.13": "#",   // Security personnel
+  "FMS.13.1": "#",
+  "FMS.13.2": "#",
+  "FMS.13.3": "#",
+  "FMS.13.4": "#",
+  "FMS.13.5": "#",
+  "FMS.13.6": "#",
+  "FMS.14": "#",   // Hazardous materials
+  "FMS.14.1": "#",
+  "FMS.14.2": "#",
+  "FMS.14.3": "#",
+  "FMS.14.4": "#",
+  "FMS.14.5": "#",
+  "FMS.14.6": "#",
+  "FMS.15": "#",   // Waste management
+  "FMS.15.1": "#",
+  "FMS.15.2": "#",
+  "FMS.15.3": "#",
+  "FMS.16": "#",   // External disaster preparedness
+  "FMS.16.1": "#",
+  "FMS.16.2": "#",
+  "FMS.16.3": "#",
+  "FMS.16.4": "#",
+  "FMS.17": "#",   // Internal disaster preparedness
+  "FMS.17.1": "#",
+  "FMS.17.2": "#",
+  "FMS.17.3": "#",
+  "FMS.18": "#",   // Fire drills
+  "FMS.18.1": "#",
+  "FMS.18.2": "#",
+  "FMS.18.3": "#",
+  "FMS.18.4": "#",
+  "FMS.18.5": "#",
+  "FMS.19": "#",   // Fire prevention
+  "FMS.19.1": "#",
+  "FMS.19.2": "#",
+  "FMS.19.3": "#",
+  "FMS.19.4": "#",
+  "FMS.19.5": "#",
+  "FMS.20": "#",   // Fire extinguishers
+  "FMS.20.1": "#",
+  "FMS.20.2": "#",
+  "FMS.20.3": "#",
+  "FMS.20.4": "#",
+  "FMS.21": "#",   // Fire alarm system
+  "FMS.21.1": "#",
+  "FMS.21.2": "#",
+  "FMS.21.3": "#",
+  "FMS.21.4": "#",
+  "FMS.22": "#",   // Fire suppression systems
+  "FMS.22.1": "#",
+  "FMS.22.2": "#",
+  "FMS.22.3": "#",
+  "FMS.22.4": "#",
+  "FMS.23": "#",   // Fire exits
+  "FMS.23.1": "#",
+  "FMS.23.2": "#",
+  "FMS.23.3": "#",
+  "FMS.23.4": "#",
+  "FMS.23.5": "#",
+  "FMS.24": "#",   // Fire and smoke safety
+  "FMS.24.1": "#",
+  "FMS.24.2": "#",
+  "FMS.24.3": "#",
+  "FMS.24.4": "#",
+  "FMS.24.5": "#",
+  "FMS.25": "#",   // Biomedical equipment plan
+  "FMS.25.1": "#",
+  "FMS.25.2": "#",
+  "FMS.25.3": "#",
+  "FMS.25.4": "#",
+  "FMS.25.5": "#",
+  "FMS.25.6": "#",
+  "FMS.25.7": "#",
+  "FMS.25.8": "#",
+  "FMS.25.9": "#",
+  "FMS.25.10": "#",
+  "FMS.26": "#",   // Medical equipment policies
+  "FMS.26.1": "#",
+  "FMS.26.2": "#",
+  "FMS.26.3": "#",
+  "FMS.26.4": "#",
+  "FMS.26.5": "#",
+  "FMS.26.6": "#",
+  "FMS.27": "#",   // Equipment user competency
+  "FMS.27.1": "#",
+  "FMS.27.2": "#",
+  "FMS.27.3": "#",
+  "FMS.28": "#",   // Utility systems plan
+  "FMS.28.1": "#",
+  "FMS.28.2": "#",
+  "FMS.28.3": "#",
+  "FMS.28.4": "#",
+  "FMS.28.5": "#",
+  "FMS.29": "#",   // Preventive maintenance
+  "FMS.29.1": "#",
+  "FMS.29.2": "#",
+  "FMS.30": "#",   // Electrical safety
+  "FMS.30.1": "#",
+  "FMS.30.2": "#",
+  "FMS.30.3": "#",
+  "FMS.31": "#",   // Emergency power
+  "FMS.31.1": "#",
+  "FMS.31.2": "#",
+  "FMS.32": "#",   // Medical gas system
+  "FMS.32.1": "#",
+  "FMS.32.2": "#",
+  "FMS.32.3": "#",
+  "FMS.32.4": "#",
+  "FMS.32.5": "#",
+  "FMS.32.6": "#",
+  "FMS.32.7": "#",
+  "FMS.32.8": "#",
+  "FMS.32.9": "#",
+  "FMS.32.10": "#",
+  "FMS.32.11": "#",
+  "FMS.33": "#",   // Compressed gases and exhaust
+  "FMS.33.1": "#",
+  "FMS.33.2": "#",
+  "FMS.34": "#",   // HVAC maintenance and air quality
+  "FMS.34.1": "#",
+  "FMS.34.2": "#",
+  "FMS.34.3": "#",
+  "FMS.34.4": "#",
+  "FMS.34.5": "#",
+  "FMS.35": "#",   // Airflow pressure relationships
+  "FMS.35.1": "#",
+  "FMS.35.2": "#",
+  "FMS.35.3": "#",
+  "FMS.35.4": "#",
+  "FMS.35.5": "#",
+  "FMS.35.6": "#",
+  "FMS.35.7": "#",
+  "FMS.36": "#",   // Temperature and humidity
+  "FMS.36.1": "#",
+  "FMS.36.2": "#",
+  "FMS.36.3": "#",
+  "FMS.36.4": "#",
+  "FMS.37": "#",   // Water system
+  "FMS.37.1": "#",
+  "FMS.37.2": "#",
+  "FMS.38": "#",   // Sewage
+  "FMS.38.1": "#",
+  "FMS.39": "#",   // Kitchen and laundry equipment
+  "FMS.39.1": "#",
+  "FMS.39.2": "#",
+
+  // ---- Leadership (LD) standards shared with FMS ----
+  "LD.2": "#",   // A qualified hospital director is responsible for managing the hospital
+  "LD.2.7": "#",
+  "LD.9": "#",   // Hospital leaders work collaboratively to establish medical and non-med
+  "LD.9.4": "#",
+  "LD.9.5": "#",
+  "LD.15": "#",   // Hospital leaders work collaboratively to develop the hospital strategi
+  "LD.15.9": "#",
+  "LD.21": "#",   // Hospital leaders ensure the overseeing of contracts for clinical and a
+  "LD.21.1": "#",
+  "LD.21.2": "#",
+  "LD.21.3": "#",
+  "LD.21.4": "#",
+  "LD.21.5": "#",
+  "LD.21.6": "#",
+  "LD.21.7": "#",
+  "LD.21.8": "#",
+  "LD.23": "#",   // Hospital Leaders ensure there is a system for the safe management of m
+  "LD.23.3": "#",
+  "LD.23.4": "#",
+  "LD.23.7": "#",
+  "LD.23.8": "#",
+  "LD.25": "#",   // Each clinical and administrative department is directed by a qualified
+  "LD.25.2": "#",
+  "LD.26": "#",   // The department head develops an organizational chart for the departmen
+  "LD.26.1": "#",
+  "LD.26.2": "#",
+  "LD.27": "#",   // The department head addresses all issues related to the customers of t
+  "LD.27.1": "#",
+  "LD.28": "#",   // The department head develops and maintains the mission of the departme
+  "LD.28.1": "#",
+  "LD.28.2": "#",
+  "LD.29": "#",   // The department head ensures the work of the department is guided by a 
+  "LD.29.1": "#",
+  "LD.29.2": "#",
+  "LD.30": "#",   // The department head ensures sufficient resources and staffing are avai
+  "LD.30.1": "#",
+  "LD.30.2": "#",
+  "LD.30.3": "#",
+  "LD.30.4": "#",
+  "LD.30.5": "#",
+  "LD.31": "#",   // The department head ensures performance measurement and improvement of
+  "LD.31.1": "#",
+  "LD.31.2": "#",
+  "LD.31.3": "#",
+  "LD.31.4": "#",
+  "LD.31.6": "#",
+};
+/* =================== END OF LINKS: no edits needed below =================== */
+
+const DATA = [{"c": "FMS.1", "t": "Facility management and safety program", "s": "Hospital leaders plan and support a written, approved facility management and safety program.", "a": "Program and governance", "e": false, "u": [{"c": "FMS.1.1", "t": "Written, approved plans covering the eight safety areas (building safety, security, hazardous materials, emergencies, fire, medical equipment, utilities, maintenance)"}, {"c": "FMS.1.2", "t": "Support for acquiring necessary safety equipment"}, {"c": "FMS.1.3", "t": "Regular inspection, testing and maintenance of program components"}, {"c": "FMS.1.4", "t": "Budget for upgrades or replacements"}, {"c": "FMS.1.5", "t": "Orientation on safety plans for new hires"}]}, {"c": "FMS.2", "t": "Qualified program director", "s": "A qualified person directs and coordinates the facility management and safety program.", "a": "Program and governance", "e": false, "u": [{"c": "FMS.2.1", "t": "Director coordinates all facility safety aspects"}, {"c": "FMS.2.2", "t": "Director qualified by education, training and experience"}, {"c": "FMS.2.3", "t": "Director assisted by qualified staff as needed"}, {"c": "FMS.2.4", "t": "Director provides ongoing consultation to departments"}, {"c": "FMS.2.5", "t": "Each department has a liaison safety officer"}]}, {"c": "FMS.3", "t": "Safety committee", "s": "A multidisciplinary safety committee oversees the program.", "a": "Program and governance", "e": false, "u": [{"c": "FMS.3.1", "t": "Committee includes representatives from relevant departments"}, {"c": "FMS.3.2", "t": "Committee oversees the facility safety program"}, {"c": "FMS.3.3", "t": "Monthly meetings with approved, documented minutes"}, {"c": "FMS.3.4", "t": "Facility safety tours quarterly and as needed"}, {"c": "FMS.3.5", "t": "Tour findings used for corrective actions and budgeting"}]}, {"c": "FMS.4", "t": "Laws, regulations and licenses", "s": "The hospital complies with applicable laws, regulations and licensing requirements.", "a": "Program and governance", "e": false, "u": [{"c": "FMS.4.1", "t": "Valid Saudi Civil Defense license"}, {"c": "FMS.4.2", "t": "Valid Civil Defense report with action plan"}, {"c": "FMS.4.3", "t": "Compliance with building and environmental regulations"}]}, {"c": "FMS.5", "t": "Construction, renovation and demolition", "s": "Patients, staff and visitors are protected during construction, renovation or demolition.", "a": "Building, signage and accessibility", "e": false, "u": [{"c": "FMS.5.1", "t": "Policy for safety during construction or renovation"}, {"c": "FMS.5.2", "t": "Signed work permit posted at construction sites"}]}, {"c": "FMS.6", "t": "Warning and directional signs", "s": "Warning and directional signs are posted where appropriate.", "a": "Building, signage and accessibility", "e": false, "u": [{"c": "FMS.6.1", "t": "Warning signs posted where appropriate"}, {"c": "FMS.6.2", "t": "Directive signs posted where appropriate"}]}, {"c": "FMS.7", "t": "Accessibility and special needs", "s": "The facility accommodates vulnerable people and those with special needs.", "a": "Building, signage and accessibility", "e": false, "u": [{"c": "FMS.7.1", "t": "Special parking spots for vulnerable individuals"}, {"c": "FMS.7.2", "t": "Wheelchairs and ramps in elevated areas"}, {"c": "FMS.7.3", "t": "Handrails in corridors and stairs"}, {"c": "FMS.7.4", "t": "Child-safe public areas"}]}, {"c": "FMS.8", "t": "Physical safety in high-risk areas", "s": "Safety measures reduce physical risks to patients and staff in high-risk areas.", "a": "Building, signage and accessibility", "e": false, "u": [{"c": "FMS.8.1", "t": "Reduce physical features that could be used for self-harm"}, {"c": "FMS.8.2", "t": "Bathrooms have the specified safety measures"}, {"c": "FMS.8.3", "t": "Kitchen has the required safety equipment"}]}, {"c": "FMS.9", "t": "Radiation safety", "s": "All occupants are kept safe from radiation hazards.", "a": "Radiation safety", "e": true, "u": [{"c": "FMS.9.1", "t": "Radiation safety policy implemented"}, {"c": "FMS.9.2", "t": "Valid radiation licenses"}, {"c": "FMS.9.3", "t": "Valid shielding certificate for x-ray rooms"}, {"c": "FMS.9.4", "t": "Lead aprons and shields available and tested annually"}, {"c": "FMS.9.5", "t": "Personal dosimeters tested every three months"}]}, {"c": "FMS.10", "t": "Security of the environment", "s": "The hospital provides a secure environment.", "a": "Security", "e": false, "u": [{"c": "FMS.10.1", "t": "Identification badges for all staff categories"}, {"c": "FMS.10.2", "t": "Security restricts access to sensitive areas"}, {"c": "FMS.10.3", "t": "Policies on specified security issues (e.g. child abduction, violence, abuse)"}, {"c": "FMS.10.4", "t": "Staff trained on responding to security alerts"}]}, {"c": "FMS.11", "t": "Bomb threat", "s": "A written bomb threat procedure is in place.", "a": "Security", "e": false, "u": [{"c": "FMS.11.1", "t": "Written bomb threat policy with defined elements (codes, roles, response team)"}, {"c": "FMS.11.2", "t": "Staff trained on bomb threat response"}]}, {"c": "FMS.12", "t": "Aggressive situations and panic alarms", "s": "A program addresses aggressive situations.", "a": "Security", "e": false, "u": [{"c": "FMS.12.1", "t": "Policy for responding to panic alarms"}, {"c": "FMS.12.2", "t": "Functioning, regularly inspected panic alarm system"}, {"c": "FMS.12.3", "t": "Staff trained to de-escalate and use alarms"}]}, {"c": "FMS.13", "t": "Security personnel", "s": "Security personnel are adequate in number, trained and have defined roles.", "a": "Security", "e": false, "u": [{"c": "FMS.13.1", "t": "Security staffing proportional to hospital size"}, {"c": "FMS.13.2", "t": "Written job descriptions for security personnel"}, {"c": "FMS.13.3", "t": "Security orientation on specified topics"}, {"c": "FMS.13.4", "t": "Security roles defined for disasters and smoking control"}, {"c": "FMS.13.5", "t": "Dress code for security personnel"}, {"c": "FMS.13.6", "t": "Documented hospital-wide security rounds"}]}, {"c": "FMS.14", "t": "Hazardous materials", "s": "Hazardous materials are handled safely.", "a": "Hazardous materials and waste", "e": false, "u": [{"c": "FMS.14.1", "t": "Written hazardous materials handling and training plan"}, {"c": "FMS.14.2", "t": "Departmental hazardous materials inventory with limits"}, {"c": "FMS.14.3", "t": "Safety data sheets available in each department"}, {"c": "FMS.14.4", "t": "Protective equipment and spill kits in departments"}, {"c": "FMS.14.5", "t": "All hazardous materials properly labeled"}, {"c": "FMS.14.6", "t": "Reporting of leaks, spills or exposures"}]}, {"c": "FMS.15", "t": "Waste management", "s": "A waste management plan is implemented.", "a": "Hazardous materials and waste", "e": false, "u": [{"c": "FMS.15.1", "t": "Waste management plan covering all waste types"}, {"c": "FMS.15.2", "t": "Waste management plan implemented"}, {"c": "FMS.15.3", "t": "Staff, including contractors, trained on hazardous waste"}]}, {"c": "FMS.16", "t": "External disaster preparedness", "s": "The hospital is prepared for external disasters.", "a": "Emergency and disaster", "e": false, "u": [{"c": "FMS.16.1", "t": "Plan for potential external disasters"}, {"c": "FMS.16.2", "t": "Annual external disaster drill"}, {"c": "FMS.16.3", "t": "Ambulances and medical supplies available for disasters"}, {"c": "FMS.16.4", "t": "Disaster orientation for new hires, updated annually"}]}, {"c": "FMS.17", "t": "Internal disaster preparedness", "s": "The hospital is prepared for internal disasters.", "a": "Emergency and disaster", "e": false, "u": [{"c": "FMS.17.1", "t": "Plan for internal disasters"}, {"c": "FMS.17.2", "t": "Department-specific internal disaster plans"}, {"c": "FMS.17.3", "t": "Evacuation maps posted hospital-wide"}]}, {"c": "FMS.18", "t": "Fire drills", "s": "Fire drills are conducted regularly and documented.", "a": "Emergency and disaster", "e": false, "u": [{"c": "FMS.18.1", "t": "Regularly scheduled fire drills in all departments"}, {"c": "FMS.18.2", "t": "Drills across all shifts testing response procedures"}, {"c": "FMS.18.3", "t": "All staff participate in fire drills"}, {"c": "FMS.18.4", "t": "Drill results documented and used for improvement"}, {"c": "FMS.18.5", "t": "Annual full drill of the internal disaster plan"}]}, {"c": "FMS.19", "t": "Fire prevention", "s": "Fire prevention measures are in place.", "a": "Fire safety", "e": false, "u": [{"c": "FMS.19.1", "t": "Fire-retardant curtains and drapes"}, {"c": "FMS.19.2", "t": "Flammables separated from heat sources"}, {"c": "FMS.19.3", "t": "Fire-rated walls in high-risk areas"}, {"c": "FMS.19.4", "t": "Fire-stop sealing of penetrations"}, {"c": "FMS.19.5", "t": "Staff trained on fire extinguisher use"}]}, {"c": "FMS.20", "t": "Fire extinguishers", "s": "Fire extinguishers are adequate and maintained.", "a": "Fire safety", "e": false, "u": [{"c": "FMS.20.1", "t": "Adequate number of fire extinguishers per guidelines"}, {"c": "FMS.20.2", "t": "Extinguishers distributed throughout the hospital"}, {"c": "FMS.20.3", "t": "Extinguishers positioned per Civil Defense guidelines"}, {"c": "FMS.20.4", "t": "Monthly extinguisher functionality inspections"}]}, {"c": "FMS.21", "t": "Fire alarm system", "s": "A functioning fire alarm system is maintained.", "a": "Fire safety", "e": false, "u": [{"c": "FMS.21.1", "t": "Functioning fire alarm, regularly inspected"}, {"c": "FMS.21.2", "t": "Fire alarm test results documented"}, {"c": "FMS.21.3", "t": "Preventive maintenance for the fire alarm"}, {"c": "FMS.21.4", "t": "Elevators connected to the fire alarm"}]}, {"c": "FMS.22", "t": "Fire suppression systems", "s": "Fire suppression systems are installed where required.", "a": "Fire safety", "e": false, "u": [{"c": "FMS.22.1", "t": "Functional sprinkler system"}, {"c": "FMS.22.2", "t": "Clean agent suppression system"}, {"c": "FMS.22.3", "t": "Wet chemical suppression system"}, {"c": "FMS.22.4", "t": "Standpipes and hose systems"}]}, {"c": "FMS.23", "t": "Fire exits", "s": "Fire exits are properly located, accessible and marked.", "a": "Fire safety", "e": false, "u": [{"c": "FMS.23.1", "t": "Fire exits properly located throughout"}, {"c": "FMS.23.2", "t": "Fire exits never locked"}, {"c": "FMS.23.3", "t": "Fire exits kept unobstructed"}, {"c": "FMS.23.4", "t": "Fire exits fitted with panic hardware"}, {"c": "FMS.23.5", "t": "Fire exits marked with illuminated signs"}]}, {"c": "FMS.24", "t": "Fire and smoke safety", "s": "General fire and smoke safety measures are in place.", "a": "Fire safety", "e": false, "u": [{"c": "FMS.24.1", "t": "Strict no-smoking policy enforced"}, {"c": "FMS.24.2", "t": "No blockage of safety equipment"}, {"c": "FMS.24.3", "t": "Adequate emergency lighting for evacuation"}, {"c": "FMS.24.4", "t": "Storage areas safely organized"}, {"c": "FMS.24.5", "t": "Fire-rated doors by hospital zone"}]}, {"c": "FMS.25", "t": "Biomedical equipment plan", "s": "A plan manages biomedical equipment monitoring and maintenance.", "a": "Medical equipment", "e": false, "u": [{"c": "FMS.25.1", "t": "Adequate qualified biomedical staff"}, {"c": "FMS.25.2", "t": "Written biomedical equipment plan"}, {"c": "FMS.25.3", "t": "Technical service manuals at biomedical workshops"}, {"c": "FMS.25.4", "t": "Operator manuals in departments using equipment"}, {"c": "FMS.25.5", "t": "Maintenance done by qualified, trained staff"}, {"c": "FMS.25.6", "t": "Maintenance records support replacement decisions"}, {"c": "FMS.25.7", "t": "Equipment failures investigated per manufacturer instructions"}, {"c": "FMS.25.8", "t": "Equipment recall system implemented"}, {"c": "FMS.25.9", "t": "Backup for critical equipment in each department"}, {"c": "FMS.25.10", "t": "Preventive maintenance data guide upgrades"}]}, {"c": "FMS.26", "t": "Medical equipment policies", "s": "Policies govern equipment inspection, tagging and removal from service.", "a": "Medical equipment", "e": false, "u": [{"c": "FMS.26.1", "t": "Inspection of new equipment before commissioning"}, {"c": "FMS.26.2", "t": "Written equipment tagging policy"}, {"c": "FMS.26.3", "t": "Policy for removing equipment from service"}, {"c": "FMS.26.4", "t": "Policy for vendor or contractor repairs"}, {"c": "FMS.26.5", "t": "Policy eliminating extension cord use"}, {"c": "FMS.26.6", "t": "Restricting mobile phones in specified units"}]}, {"c": "FMS.27", "t": "Equipment user competency", "s": "Staff are trained and competent to operate equipment.", "a": "Medical equipment", "e": false, "u": [{"c": "FMS.27.1", "t": "Staff trained on safe operation of equipment"}, {"c": "FMS.27.2", "t": "Training and competency testing for specialized equipment"}, {"c": "FMS.27.3", "t": "Only competent staff operate specialized equipment"}]}, {"c": "FMS.28", "t": "Utility systems plan", "s": "A plan manages utility systems (power, water, gases, communications).", "a": "Utilities and power", "e": false, "u": [{"c": "FMS.28.1", "t": "Adequate qualified staff for utility systems"}, {"c": "FMS.28.2", "t": "Utility failure management plan"}, {"c": "FMS.28.3", "t": "Programs to acquire and upgrade equipment and building"}, {"c": "FMS.28.4", "t": "Utility emergency plans simulated and evaluated annually"}, {"c": "FMS.28.5", "t": "Utility drawings and maintenance performance data"}]}, {"c": "FMS.29", "t": "Preventive maintenance", "s": "A preventive maintenance plan covers major building and equipment systems.", "a": "Utilities and power", "e": false, "u": [{"c": "FMS.29.1", "t": "Preventive maintenance plan covering the listed systems"}, {"c": "FMS.29.2", "t": "Maintenance by qualified, trained staff"}]}, {"c": "FMS.30", "t": "Electrical safety", "s": "Electrical systems are safe.", "a": "Utilities and power", "e": false, "u": [{"c": "FMS.30.1", "t": "Outlets labeled by voltage and power source"}, {"c": "FMS.30.2", "t": "Annual thermal inspection of breakers in key areas"}, {"c": "FMS.30.3", "t": "Earthing system for rooftop and equipment sockets"}]}, {"c": "FMS.31", "t": "Emergency power", "s": "Emergency power supplies critical areas and generators are tested.", "a": "Utilities and power", "e": false, "u": [{"c": "FMS.31.1", "t": "Emergency power covers critical areas (critical care, alarms, fire pumps, medical gas, refrigerators, elevators, escape routes, morgue, medication stores, ER)"}, {"c": "FMS.31.2", "t": "Generator readiness: maintenance, weekly no-load, monthly on-load and three-yearly full-load tests"}]}, {"c": "FMS.32", "t": "Medical gas system", "s": "The medical gas system is properly maintained.", "a": "Utilities and power", "e": true, "u": [{"c": "FMS.32.1", "t": "Regular testing for pressure, leaks and function of valves, alarms, gauges and switches"}, {"c": "FMS.32.2", "t": "Policy for effective use of the system (shutdowns, new branches, liquid oxygen, logs)"}, {"c": "FMS.32.3", "t": "Compressed medical air tested for humidity and purity"}, {"c": "FMS.32.4", "t": "Central medical gas station kept safe and secure"}, {"c": "FMS.32.5", "t": "Outlets marked by gas type with type-specific connections"}, {"c": "FMS.32.6", "t": "Pipes labeled for contents and flow direction"}, {"c": "FMS.32.7", "t": "Standby oxygen and air cylinders for 48 hours of use"}, {"c": "FMS.32.8", "t": "Gas cylinders tested for type, amount and leaks"}, {"c": "FMS.32.9", "t": "Emergency shut-off valves marked with affected areas"}, {"c": "FMS.32.10", "t": "Trained individuals responsible for closing shut-off valves"}, {"c": "FMS.32.11", "t": "Adequate, error-proof outlets in patient care areas"}]}, {"c": "FMS.33", "t": "Compressed gases and exhaust", "s": "Compressed gases are handled safely and exhausts are routed properly.", "a": "Utilities and power", "e": false, "u": [{"c": "FMS.33.1", "t": "Policy for handling compressed gases"}, {"c": "FMS.33.2", "t": "Specified gas exhausts extended to the roof"}]}, {"c": "FMS.34", "t": "HVAC maintenance and air quality", "s": "HVAC systems are maintained for air quality.", "a": "HVAC and air", "e": false, "u": [{"c": "FMS.34.1", "t": "HVAC preventive maintenance plan with trained staff"}, {"c": "FMS.34.2", "t": "HVAC maintenance records kept"}, {"c": "FMS.34.3", "t": "HVAC maintained for air quality (filters, diffusers, ducts)"}, {"c": "FMS.34.4", "t": "HEPA filters monitored monthly"}, {"c": "FMS.34.5", "t": "Air changes per hour per national and international guidelines"}]}, {"c": "FMS.35", "t": "Airflow pressure relationships", "s": "Correct airflow (positive, negative or balanced) is maintained in required areas.", "a": "HVAC and air", "e": false, "u": [{"c": "FMS.35.1", "t": "Isolation rooms"}, {"c": "FMS.35.2", "t": "Critical care areas"}, {"c": "FMS.35.3", "t": "Clean and dirty utility rooms"}, {"c": "FMS.35.4", "t": "Janitor closets"}, {"c": "FMS.35.5", "t": "Laboratory"}, {"c": "FMS.35.6", "t": "Triage areas"}, {"c": "FMS.35.7", "t": "Sterilization and central supply"}]}, {"c": "FMS.36", "t": "Temperature and humidity", "s": "Temperature and humidity are controlled in specified areas.", "a": "HVAC and air", "e": false, "u": [{"c": "FMS.36.1", "t": "Nursery"}, {"c": "FMS.36.2", "t": "Critical care areas"}, {"c": "FMS.36.3", "t": "Sterile storage"}, {"c": "FMS.36.4", "t": "Inpatient rooms"}]}, {"c": "FMS.37", "t": "Water system", "s": "The water system is maintained and water quality tested.", "a": "Water, sewage, kitchen and laundry", "e": false, "u": [{"c": "FMS.37.1", "t": "Water system preventive maintenance plan with trained staff"}, {"c": "FMS.37.2", "t": "Maintenance records and water quality checks"}]}, {"c": "FMS.38", "t": "Sewage", "s": "Sewage is handled and disposed of safely.", "a": "Water, sewage, kitchen and laundry", "e": false, "u": [{"c": "FMS.38.1", "t": "Safe, sanitary sewage handling and disposal"}]}, {"c": "FMS.39", "t": "Kitchen and laundry equipment", "s": "Kitchen and laundry equipment is kept in good working order.", "a": "Water, sewage, kitchen and laundry", "e": false, "u": [{"c": "FMS.39.1", "t": "Laundry equipment regularly inspected and tested"}, {"c": "FMS.39.2", "t": "Kitchen equipment inspection results documented"}]}, {"c": "LD.2", "t": "A qualified hospital director is responsible for managing the hospital.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.2.7", "t": "The hospital director participates actively in supporting the safety of patients, staff and visitors (e.g. through leadership safety rounds, review of reported incidents).", "r": "2", "m": "", "sh": "LD, IC, FMS", "ac": "Document Evidence", "d": [["Evidence that the Leadership Supporting Hospital Safety", "Evidence of actions/measures taken by the hospital director to support patient, staff and visitor safety. Evidence of leadership safety rounds such as reports and communications of required actions to improve safety concerns in the hospital."]]}]}, {"c": "LD.9", "t": "Hospital leaders work collaboratively to establish medical and non-medical hospital-wide committees that support integration of services and communication amongst staff.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.9.4", "t": "There is an annual review of each committee’s accomplishments and non-resolved issues submitted by the committee chair to the executive management.", "r": "2", "m": "", "sh": "LD, IC, MM, FMS", "ac": "Environmental Safety Committee", "d": []}, {"c": "LD.9.5", "t": "Feedback from the annual review is studied by the committee and recommendations are implemented.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, FMS", "ac": "Environmental Safety Committee", "d": []}]}, {"c": "LD.15", "t": "Hospital leaders work collaboratively to develop the hospital strategic plan.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.15.9", "t": "Heads of departments develop annual departmental plans in line with the hospital’s strategic plan.", "r": "2", "m": "", "sh": "LD, IC, FMS", "ac": "Document Review", "d": [["Annual Departmental Plan", "Annual departmental plan (in all hospital departments) in line with the hospital’s strategic plan."]]}]}, {"c": "LD.21", "t": "Hospital leaders ensure the overseeing of contracts for clinical and administrative services.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.21.1", "t": "Policies and procedures are in place to ensure the quality and safety of all contracted services.", "r": "2", "m": "", "sh": "IC, FMS", "ac": "Contracted Services Oversight Meeting", "d": []}, {"c": "LD.21.2", "t": "Policies and procedures indicate how to track and monitor all contracted services for quality and safety (within the hospital premises and off-site).", "r": "2", "m": "", "sh": "IC, FMS", "ac": "Contracted Services Oversight Meeting", "d": []}, {"c": "LD.21.3", "t": "Hospital leaders ensure that the contracts clearly state the services to be provided by the contracted entity.", "r": "2", "m": "1. Cleaning, Lanscaping, Pest Control, and Medical Waste (Contracts Nearly Expired December 2026).\n2. Facility Management and Non-Medical Operations & Maintenance (Contracts Nearly Expired December 2026).\n3. Chemical Waste Management (Contracts Nearly Expired December 2026).", "sh": "IC, FMS", "ac": "Contracted Services Oversight Meeting", "d": []}, {"c": "LD.21.4", "t": "Hospital leaders and other heads of departments participate in the selection, monitoring, and management of contracted services.", "r": "2", "m": "Infection Control Department not involved in the selection process for housekeeping-related contracts (Cleaning, Landscaping, Pest Control, and Medical Waste).", "sh": "IC, FMS", "ac": "Contracted Services Oversight Meeting", "d": []}, {"c": "LD.21.5", "t": "Hospital leaders ensure that contracted services and providers both meet applicable laws and regulations.", "r": "2", "m": "", "sh": "IC, FMS", "ac": "Contracted Services Oversight Meeting", "d": []}, {"c": "LD.21.6", "t": "Hospital leaders ensure the services provided are consistent with the hospital’s quality and safety standards.", "r": "2", "m": "", "sh": "IC, FMS", "ac": "Contracted Services Oversight Meeting", "d": []}, {"c": "LD.21.7", "t": "The quality of services provided is always considered by hospital leaders before contract renewal.", "r": "2", "m": "", "sh": "IC, FMS", "ac": "Contracted Services Oversight Meeting", "d": []}, {"c": "LD.21.8", "t": "The process for contracts oversight is documented.", "r": "2", "m": "", "sh": "IC, FMS", "ac": "Contracted Services Oversight Meeting", "d": []}]}, {"c": "LD.23", "t": "Hospital Leaders ensure there is a system for the safe management of medical supplies and devices.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.23.3", "t": "Medical supplies and devices are stored safely and in accordance with manufacturer's recommendations.", "r": "2", "m": "", "sh": "LB, FMS", "ac": "Observation", "d": []}, {"c": "LD.23.4", "t": "Medical supplies and devices are protected against theft, damage, contamination, or deterioration.", "r": "2", "m": "", "sh": "LD, LB, FMS", "ac": "Observation", "d": []}, {"c": "LD.23.7", "t": "Hospital leaders ensure the reporting of adverse effects resulting from the use of medical supplies and devices to the relevant regulatory authorities.", "r": "2", "m": "", "sh": "LD, FMS", "ac": "Document Evidence", "d": [["Evidence for Reporting Medical Supplies Adverse Effects", "Hospital leaders ensure the reporting of adverse effects resulting from the use of medical supplies and devices to the relevant regulatory authorities."]]}, {"c": "LD.23.8", "t": "The hospital has a process for safe segregation and disposal of expired, damaged, or contaminated medical supplies and devices.", "r": "2", "m": "", "sh": "IC, FMS", "ac": "Document Evidence", "d": [["Documents Reflecting Implementation of Safe Management of Medical Supplies and Devices Process", "Hospital Leaders ensure there is a system for the safe management of medical supplies and devices that include: -Protection against theft, damage, contamination, or deterioration. -Regular inspections to ensure the safety of medical supplies and devices (e.g., storage conditions, integrity, contamination, expiration). -Responding to any adverse effects resulting from the use of medical supplies and devices. -Reporting of adverse effects resulting from the use of medical supplies and devices to the relevant regulatory authorities. -Safe segregation and disposal of expired, damaged, or contaminated medical supplies and devices. -Retrieve dispensed supplies and devices when recalled or discontinued by the manufacturer or relevant regulatory authorities for safety reasons."]]}]}, {"c": "LD.25", "t": "Each clinical and administrative department is directed by a qualified individual.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.25.2", "t": "Qualifications, experience, and training of the appointed department head match the services provided by the department.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Personnel File Review", "d": []}]}, {"c": "LD.26", "t": "The department head develops an organizational chart for the department.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.26.1", "t": "Each department has an organizational chart that clearly displays all sections/divisions within the department, titles (or names), lines of authority, accountability, and reporting relationships.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Departmental Organization Chart", "Current organizational chart for a department that clearly displays all sections/divisions within the department, titles (or names), lines of authority, accountability, and reporting relationships."]]}, {"c": "LD.26.2", "t": "The organizational chart is signed by the department head and approved by the hospital management.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Departmental Organization Chart", "Current organizational chart for a department that clearly displays all sections/divisions within the department, titles (or names), lines of authority, accountability, and reporting relationships."]]}]}, {"c": "LD.27", "t": "The department head addresses all issues related to the customers of the department.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.27.1", "t": "The department head identifies all internal and external customers of the department (patients, families, visitors, staff, suppliers, and contractors).", "r": "2", "m": "", "sh": "LD, MD, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Departmental Scope of Services", "The department head provides a written scope of services provided by the department that is consistent with the hospital’s scope of services."]]}]}, {"c": "LD.28", "t": "The department head develops and maintains the mission of the department and its scope of services.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.28.1", "t": "The department head develops a written mission for the department that is consistent with the hospital’s mission.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Departmental Mission Statement", "The department head develops a written mission for the department that is consistent with the hospital’s mission. Documented, current, approved and clearly written mission statement that reflects the scope of services provided by the hospital and the health needs of the population served."]]}, {"c": "LD.28.2", "t": "The department head provides a written scope of services provided by the department that is consistent with the hospital’s scope of services.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Departmental Scope of Services", "The department head provides a written scope of services provided by the department that is consistent with the hospital’s scope of services."]]}]}, {"c": "LD.29", "t": "The department head ensures the work of the department is guided by a clear set of departmental policies and procedures.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.29.1", "t": "The department head develops and maintains a manual for all relevant departmental policies and procedures.", "r": "2", "m": "", "sh": "LD, MD, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Departmental Manual", "The department head develops and maintains a manual for all relevant departmental policies and procedures."]]}, {"c": "LD.29.2", "t": "The department head collaborates with other department heads to develop multidisciplinary policies and procedures.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Multidisciplinary Policies and Procedures (Sample)", "Samples of Multidisciplinary Policies and Procedures"]]}]}, {"c": "LD.30", "t": "The department head ensures sufficient resources and staffing are available for the delivery of safe and quality service.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.30.1", "t": "The department head defines and requests the resources required by the department for a safe and quality service (e.g., space, equipment, supplies, staffing, and other resources).", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Departmental Request for Resources and Staffing", "The department head defines and requests the resources required by the department for a safe and quality service (e.g., space, equipment, supplies, staffing, and other resources)."]]}, {"c": "LD.30.2", "t": "The department head provides a written departmental staffing plan that defines the number, type, and qualifications required for each position to fulfill the department’s responsibilities.", "r": "1", "m": "Biomedical Departmental Staffing Plan expired.", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Departmental Staffing Plan", "The department head provides a written departmental staffing plan that defines the number, type, and qualifications required for each position to fulfill the department’s responsibilities."]]}, {"c": "LD.30.3", "t": "The department head defines the qualifications- education, training, experience, license, and any other relevant certification- required by all categories of staff in the department.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Departmental Staffing Plan", "The department head provides a written departmental staffing plan that defines the number, type, and qualifications required for each position to fulfill the department’s responsibilities."]]}, {"c": "LD.30.4", "t": "The department head ensures the provision of orientation, training, and continuing education for the staff working in the department.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Staff Interview", "d": []}, {"c": "LD.30.5", "t": "The department head monitors the performance of the staff.", "r": "2", "m": "", "sh": "LD, MD, NR, IC, MM, LB, FMS", "ac": "Personnel File Review", "d": []}]}, {"c": "LD.31", "t": "The department head ensures performance measurement and improvement of the outcomes of the department.", "s": "", "a": "Leadership standards shared with FMS", "e": false, "ld": true, "u": [{"c": "LD.31.1", "t": "Performance measurement and improvement are consistent with the hospital wide quality improvement, patient safety, and risk management plans.", "r": "2", "m": "", "sh": "LD, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Performance Improvement Projects/Reports", "Performance measurement and improvement are consistent with the hospital wide quality improvement, patient safety, and risk management plans. The department head selects and monitors the appropriate performance indicators (e.g., two indicators at a time).Performance measurement and improvement involve regular data collection and analysis."]]}, {"c": "LD.31.2", "t": "Performance measurement and improvement are based on the important processes and priorities of the department.", "r": "2", "m": "", "sh": "LD, IC, MM, LB, FMS", "ac": "Document Review", "d": [["Performance Improvement Projects/Reports", "Performance measurement and improvement are consistent with the hospital wide quality improvement, patient safety, and risk management plans. The department head selects and monitors the appropriate performance indicators (e.g., two indicators at a time).Performance measurement and improvement involve regular data collection and analysis."]]}, {"c": "LD.31.3", "t": "The department head selects and monitors the appropriate performance indicators (e.g., two indicators at a time).", "r": "2", "m": "", "sh": "LD, IC, MM, LB, FMS", "ac": "Document Evidence", "d": [["Departmental Indicators Report", "Each department selects and monitors key quality indicators that are monitored and reported on a regular basis."]]}, {"c": "LD.31.4", "t": "Performance measurement and improvement involve regular data collection and analysis and appropriate improvement actions/projects.", "r": "2", "m": "", "sh": "LD, NR, IC, MM, LB, FMS", "ac": "Document Evidence", "d": [["Performance Improvement Projects/Reports", "Performance measurement and improvement are consistent with the hospital wide quality improvement, patient safety, and risk management plans. The department head selects and monitors the appropriate performance indicators (e.g., two indicators at a time).Performance measurement and improvement involve regular data collection and analysis."]]}, {"c": "LD.31.6", "t": "Results of performance measurement and improvement are reported periodically to the hospital leadership (e.g., the executive management committee or the quality improvement committee) and shared with staff, departments, and committees as applicable.", "r": "2", "m": "", "sh": "LD, IC, MM, LB, FMS", "ac": "Document Evidence", "d": [["Periodic Departmental Performance Improvement Reports", "Periodic reports to the hospital leadership including results of departmental performance measurement and improvement submitted by the departments’ heads."]]}]}];
+const AREAS = ["Program and governance", "Building, signage and accessibility", "Radiation safety", "Security", "Hazardous materials and waste", "Emergency and disaster", "Fire safety", "Medical equipment", "Utilities and power", "HVAC and air", "Water, sewage, kitchen and laundry", "Leadership standards shared with FMS"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const live = {};
+const url = c => { if (live[c]) return live[c].url; const u = (LINKS[c] || '#').trim(); return u && u !== '#' ? u : null; };
+const slug = a => a.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const icon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 10h18"/></svg>';
+let area = 'All', view = 'all', q = '';
+
+const hl = (s, words) => {
+  let out = esc(s);
+  for (const w of words) if (w.length > 1) out = out.replace(new RegExp('(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
+  return out;
+};
+const folder = (c, label, sm) => {
+  const u = url(c);
+  return u
+    ? `<a class="fold${sm ? ' sm' : ''}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Open folder for ${esc(label)}">${icon}</a>`
+    : `<a class="fold tmp${sm ? ' sm' : ''}" href="#" data-tmp="${esc(c)}" aria-label="Temporary link for ${esc(label)}">${icon}</a>`;
+};
+const linkTag = c => url(c) ? '<span class="tag ok">Folder linked</span>' : '<span class="tag tmp">Temporary link</span>';
+
+const subText = u => [u.c, u.t, u.ac || '', u.sh || '', u.m || '', ...(u.d || []).flat()].join(' ');
+const gap = u => u.r !== undefined && (u.r !== '2' || !!u.m);
+const res = r => r === '2' ? '<span class="tag met">Internal survey: met (2)</span>' : r === '1' ? '<span class="tag pm">Internal survey: partially met (1)</span>' : r === '0' ? '<span class="tag pm">Internal survey: not met (0)</span>' : '';
+const subHtml = (u, words) => `<li>${folder(u.c, u.c, true)}<div class="txt"><span class="code">${hl(u.c, words)}</span>${hl(u.t, words)}
+  ${u.ac ? `<div class="det"><b>Activity:</b> ${hl(u.ac, words)} · <b>Shared by:</b> ${hl(u.sh, words)}</div>` : ''}
+  ${u.r !== undefined || !url(u.c) ? `<div class="tags">${res(u.r)}${url(u.c) ? '' : '<span class="tag tmp">Temporary link</span>'}</div>` : ''}
+  ${u.m ? `<div class="cm"><b>Survey comment:</b> ${hl(u.m, words)}</div>` : ''}
+  ${u.d && u.d.length ? `<ul class="docs">${u.d.map(([t, s]) => `<li><b>Required document: ${hl(t, words)}</b><span>${hl(s, words)}</span></li>`).join('')}</ul>` : ''}
+  </div></li>`;
+
+const render = () => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = s => words.every(w => s.toLowerCase().includes(w));
+  const was = new Set([...document.querySelectorAll('#list details[open]')].map(x => x.closest('.card').id));
+  let html = '';
+  for (const a of AREAS) {
+    if (area !== 'All' && area !== a) continue;
+    const cards = DATA.filter(d => d.a === a).map(d => {
+      if (view === 'esr' && !d.e) return '';
+      let subs = d.u;
+      if (view === 'gap') { subs = subs.filter(gap); if (!subs.length) return ''; }
+      if (view === 'tmp') { subs = subs.filter(u => !url(u.c)); if (url(d.c) && !subs.length) return ''; }
+      const selfHit = !words.length || hit(d.c + ' ' + d.t + ' ' + d.s + ' ' + d.a);
+      const subHits = words.length ? subs.filter(u => hit(subText(u))) : [];
+      if (!selfHit && !subHits.length) return '';
+      const list = selfHit ? subs : subHits;
+      const open = (words.length && subHits.length) || view === 'gap' || openAll || was.has(d.c.replace('.', '-')) ? ' open' : '';
+      return `<article class="card" id="${esc(d.c.replace('.', '-'))}">
+        <div class="top">${folder(d.c, d.c)}
+          <div class="meta"><div class="code">${hl(d.c, words)}</div><h3>${hl(d.t, words)}</h3>${d.s ? `<p>${hl(d.s, words)}</p>` : ''}
+          <div class="tags">${d.e ? '<span class="tag esr">Essential safety requirement</span>' : ''}${linkTag(d.c)}</div></div></div>
+        ${list.length ? `<details${open}><summary>${list.length === d.u.length ? d.u.length : list.length + ' of ' + d.u.length} sub-standard${d.u.length > 1 ? 's' : ''}</summary><ul class="subs">${list.map(u => subHtml(u, words)).join('')}</ul></details>` : ''}
+      </article>`;
+    }).join('');
+    const cs = DATA.filter(d => d.a === a).map(d => d.c);
+    if (cards) html += `<section class="area" id="${slug(a)}"><h2>${esc(a)} <small>${cs.length > 1 ? esc(cs[0] + ' to ' + cs[cs.length - 1]) : esc(cs[0])}</small></h2><div class="grid">${cards}</div></section>`;
+  }
+  document.getElementById('list').innerHTML = html || '<p class="empty">No standards match. Try a code such as FMS.21, or a word such as "alarm".</p>';
+};
+
+let openAll = false;
+const codes = DATA.flatMap(d => [d.c, ...d.u.map(u => u.c)]);
+const stats = () => {
+  const linked = codes.filter(url).length;
+  document.getElementById('nLinked').textContent = linked + ' of ' + codes.length;
+  document.getElementById('meter').style.width = (linked / codes.length * 100) + '%';
+};
+stats();
+const F = DATA.filter(d => !d.ld), L = DATA.filter(d => d.ld);
+document.getElementById('nSub').textContent = F.reduce((n, d) => n + d.u.length, 0);
+document.getElementById('nStd').textContent = F.length;
+document.getElementById('nLd').textContent = L.reduce((n, d) => n + d.u.length, 0);
+document.getElementById('nGap').textContent = DATA.flatMap(d => d.u).filter(gap).length;
+
+const areasEl = document.getElementById('areas');
+areasEl.innerHTML = ['All', ...AREAS].map(a => `<button class="chip" data-a="${esc(a)}" aria-pressed="${a === 'All'}">${esc(a)}</button>`).join('');
+areasEl.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; area = b.dataset.a; areasEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); render(); });
+const viewsEl = document.getElementById('views');
+viewsEl.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; view = b.dataset.v; viewsEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); render(); });
+document.getElementById('jump').innerHTML = AREAS.map(a => `<a href="#${slug(a)}">${esc(a)}</a>`).join('');
+document.getElementById('q').addEventListener('input', e => { q = e.target.value.trim(); render(); });
+document.getElementById('expand').addEventListener('click', () => { openAll = true; document.querySelectorAll('#list details').forEach(d => d.open = true); });
+document.getElementById('collapse').addEventListener('click', () => { openAll = false; document.querySelectorAll('#list details').forEach(d => d.open = false); });
+
+const toast = document.getElementById('toast'); let tt;
+document.getElementById('list').addEventListener('click', e => {
+  const a = e.target.closest('a[data-tmp]'); if (!a) return;
+  e.preventDefault();
+  toast.textContent = a.dataset.tmp + ': OneDrive folder not linked yet (temporary link).';
+  toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2600);
+});
+render();
+
+/* ---------- Live link store and admin view ---------- */
+const rows = DATA.flatMap(d => [{ c: d.c, t: d.t, a: d.a, std: true }, ...d.u.map(u => ({ c: u.c, t: u.t, a: d.a }))]);
+const byCode = new Map(rows.map(r => [r.c.toUpperCase(), r]));
+const aSt = document.getElementById('aSt'), ab = document.getElementById('ab');
+let db = null, canWrite = true;
+const setSt = (t, bad) => { aSt.textContent = t; aSt.classList.toggle('bad', !!bad); };
+const okUrl = u => /^https:\/\/\S+$/i.test(u);
+const fmt = iso => { try { return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; } };
+const rid = c => 'r-' + c.replace(/\./g, '-');
+
+ab.innerHTML = rows.map(r => `<tr id="${rid(r.c)}" class="${r.std ? 'std' : ''}" data-c="${esc(r.c)}" data-a="${esc(r.a)}">
+  <td>${esc(r.c)}</td><td>${esc(r.t)}<div class="meta2"></div></td>
+  <td><input type="url" id="i-${rid(r.c)}" aria-label="OneDrive link for ${esc(r.c)}" placeholder="https://…" autocomplete="off"></td>
+  <td><div class="acts"><button class="btn pri" data-act="save">Save</button><button class="btn del" data-act="del">Delete</button><a class="btn" data-act="open" target="_blank" rel="noopener">Open</a></div></td></tr>`).join('');
+const aa = document.getElementById('aa');
+aa.innerHTML += AREAS.map(a => `<option>${esc(a)}</option>`).join('');
+
+const patchRow = c => {
+  const tr = document.getElementById(rid(c)); if (!tr) return;
+  const inp = tr.querySelector('input'), L = live[c], u = url(c);
+  if (document.activeElement !== inp && !inp.classList.contains('dirty')) inp.value = L ? L.url : (u || '');
+  tr.querySelector('.meta2').textContent = L ? 'Saved ' + fmt(L.updatedAt) : (u ? 'Built-in link from page source' : 'Not linked yet');
+  tr.querySelector('[data-act=del]').disabled = !L || !canWrite;
+  tr.querySelector('[data-act=save]').disabled = !canWrite;
+  const o = tr.querySelector('[data-act=open]');
+  if (u) { o.href = u; o.hidden = false; } else { o.removeAttribute('href'); o.hidden = true; }
+};
+const filterRows = () => {
+  const q = document.getElementById('aq').value.trim().toLowerCase(), f = document.getElementById('af').value, ar = aa.value;
+  let n = 0;
+  for (const r of rows) {
+    const tr = document.getElementById(rid(r.c));
+    const show = (ar === 'All' || r.a === ar) && (f === 'all' || (f === 'set') === !!url(r.c)) && (!q || (r.c + ' ' + r.t).toLowerCase().includes(q));
+    tr.hidden = !show; if (show) n++;
+  }
+  document.getElementById('aCount').textContent = `Showing ${n} of ${rows.length} codes · ${codes.filter(url).length} linked`;
+};
+rows.forEach(r => patchRow(r.c)); filterRows();
+['aq', 'af', 'aa'].forEach(id => document.getElementById(id).addEventListener('input', filterRows));
+
+const denied = e => e && e.code === 'invalid_argument';
+const noWrite = () => { canWrite = false; setSt('You can view links but not change them. Ask the page owner for Editor access.', true); rows.forEach(r => patchRow(r.c)); };
+const save = async (c, u) => {
+  if (!db) throw { code: 'unavailable', message: 'Link store not connected' };
+  await db.doc('links/' + c).set({ code: c, url: u, updatedAt: new Date().toISOString() });
+};
+
+ab.addEventListener('input', e => { if (e.target.tagName === 'INPUT') { e.target.classList.add('dirty'); e.target.classList.remove('err'); } });
+ab.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.closest('tr').querySelector('[data-act=save]').click(); });
+ab.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const tr = b.closest('tr'), c = tr.dataset.c, inp = tr.querySelector('input');
+  if (b.dataset.act === 'save') {
+    const u = inp.value.trim();
+    if (!u) { b.closest('.acts').querySelector('[data-act=del]').click(); return; }
+    if (!okUrl(u)) { inp.classList.add('err'); tr.querySelector('.meta2').textContent = 'The link must start with https://'; return; }
+    b.disabled = true; b.textContent = 'Saving…';
+    try { await save(c, u); inp.classList.remove('dirty'); setSt('Saved ' + c + '.'); }
+    catch (er) { if (denied(er)) noWrite(); else setSt('Could not save ' + c + '. ' + (er.message || ''), true); }
+    b.textContent = 'Save'; patchRow(c);
+  } else if (b.dataset.act === 'del') {
+    if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Confirm'; setTimeout(() => { b.classList.remove('arm'); b.textContent = 'Delete'; }, 3500); return; }
+    b.classList.remove('arm'); b.textContent = 'Deleting…'; b.disabled = true;
+    try { await db.doc('links/' + c).delete(); inp.classList.remove('dirty'); inp.value = ''; setSt('Deleted the link for ' + c + '.'); }
+    catch (er) { if (denied(er)) noWrite(); else setSt('Could not delete ' + c + '. ' + (er.message || ''), true); }
+    b.textContent = 'Delete'; patchRow(c);
+  }
+});
+
+document.getElementById('bgo').addEventListener('click', async () => {
+  const msg = document.getElementById('bmsg'), btn = document.getElementById('bgo');
+  const lines = document.getElementById('bt').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const good = [], bad = [];
+  for (const l of lines) {
+    const m = l.match(/^([A-Za-z]{2,3}\.\d+(?:\.\d+)?)\s*[,\t;]\s*(\S+)$/) || l.match(/^([A-Za-z]{2,3}\.\d+(?:\.\d+)?)\s+(https:\/\/\S+)$/);
+    const r = m && byCode.get(m[1].toUpperCase());
+    if (r && okUrl(m[2])) good.push([r.c, m[2]]); else bad.push(l.slice(0, 40));
+  }
+  if (!good.length) { msg.textContent = 'No valid lines found. ' + (bad.length ? 'Check: ' + bad.join(' | ') : ''); return; }
+  btn.disabled = true; let done = 0;
+  for (const [c, u] of good) {
+    msg.textContent = `Saving ${done + 1} of ${good.length}…`;
+    try { await save(c, u); done++; } catch (er) { if (denied(er)) { noWrite(); break; } bad.push(c); }
+  }
+  btn.disabled = false;
+  msg.textContent = `Saved ${done} link${done === 1 ? '' : 's'}.` + (bad.length ? ` Skipped ${bad.length}: ${bad.join(' | ')}` : '');
+  if (done && !bad.length) document.getElementById('bt').value = '';
+});
+
+/* ---------- Routing between portal and admin ---------- */
+const route = () => {
+  const adm = location.hash === '#admin';
+  document.getElementById('adm').hidden = !adm;
+  document.querySelector('main').hidden = adm;
+  document.querySelector('nav.jump').hidden = adm;
+  document.getElementById('ptools').hidden = adm;
+  document.getElementById('navA').setAttribute('aria-current', adm ? 'page' : 'false');
+  document.getElementById('navP').setAttribute('aria-current', adm ? 'false' : 'page');
+};
+window.addEventListener('hashchange', route); route();
+document.getElementById('navP').addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); route(); window.scrollTo(0, 0); });
+
+/* ---------- Connect ---------- */
+const tmo = setTimeout(() => setSt('The link store cannot be reached yet. Showing built-in links; saved links may be missing.', true), 10000);
+(async () => {
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { clearTimeout(tmo); setSt('The link store is not available in this view (sign in to claude.ai). Showing built-in links only.', true); canWrite = false; rows.forEach(r => patchRow(r.c)); return; }
+  db.collection('links').onSnapshot(snap => {
+    const next = {};
+    for (const d of snap.docs) { const v = d.data() || {}; if (typeof v.url === 'string' && okUrl(v.url) && byCode.has(d.id.toUpperCase())) next[byCode.get(d.id.toUpperCase()).c] = { url: v.url, updatedAt: String(v.updatedAt || '') }; }
+    const changed = new Set([...Object.keys(live), ...Object.keys(next)].filter(c => (live[c] || {}).url !== (next[c] || {}).url || (live[c] || {}).updatedAt !== (next[c] || {}).updatedAt));
+    for (const k of Object.keys(live)) delete live[k];
+    Object.assign(live, next);
+    if (!snap.metadata.fromCache) { clearTimeout(tmo); if (canWrite) setSt(`Connected. ${snap.size} saved link${snap.size === 1 ? '' : 's'} in the store.`); }
+    changed.forEach(patchRow); filterRows(); stats();
+    if (changed.size) render();
+  }, er => { clearTimeout(tmo); setSt('Lost connection to the link store. Reload the page to reconnect.', true); });
+})();
+}
+</script>
+</body>
+</html>
