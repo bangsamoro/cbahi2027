@@ -90,7 +90,16 @@ footer code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:1
 .toast.on{opacity:1}
 .ctl{display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px}
 .btn{font:600 15px "Source Sans 3",sans-serif;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.topnav{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.topnav{display:flex;gap:8px;flex-wrap:wrap}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.logos{display:flex;align-items:center;gap:14px}
+.logos img{width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffffffd9,0 4px 14px #00000033;display:block}
+body::before{content:"";position:fixed;inset:auto -8vmin -10vmin auto;width:min(70vmin,640px);aspect-ratio:1;background:url(assets/ksumc-logo.png) center/contain no-repeat;opacity:.07;pointer-events:none;z-index:-1}
+:root[data-theme=dark] body::before{opacity:.05}
+@media(prefers-color-scheme:dark){body::before{opacity:.05}}
+@media(max-width:600px){.logos img{width:60px;height:60px}}
+header{position:relative;isolation:isolate;overflow:hidden}
+header::after{content:"";position:absolute;right:-90px;top:-70px;width:min(62vw,560px);aspect-ratio:1;background:url(assets/ksumc-logo.png) center/contain no-repeat;opacity:.13;pointer-events:none;z-index:-1}
 .topnav a{color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:6px;border:1px solid #ffffff80;min-height:40px}
 .topnav a[aria-current=page]{background:var(--lime);color:#00405c;border-color:var(--lime)}
 .ah{font-size:clamp(26px,3.5vw,36px);margin-bottom:8px}
@@ -127,7 +136,10 @@ table.at{width:100%;border-collapse:collapse;font-size:15px}
 <body>
 <header class="band">
  <div class="wrap">
+  <div class="brandbar">
+   <div class="logos"><img src="assets/ksumc-logo.png" alt="University Medical City, King Saud University" width="84" height="84"><img src="assets/cea-logo.png" alt="CEA" width="84" height="84"></div>
   <nav class="topnav" aria-label="Views"><a href="#" id="navP" aria-current="page">Evidence portal</a><a href="#admin" id="navA">Manage links</a></nav>
+  </div>
   <p class="kick">CBAHI 2027 accreditation · Facility Management and Safety</p>
   <h1>FMS evidence portal</h1>
   <p class="lead">Every FMS standard and sub-standard, plus the Leadership standards shared with FMS, each with its own shared folder. Open a folder to upload evidence and remarks for that requirement.</p>

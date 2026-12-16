@@ -32,6 +32,7 @@ That's it. Anyone who opens the portal can see the links; only signed-in admins 
 | `config.sample.php` | Database settings (XAMPP defaults). Copy to `config.php` to change them. |
 | `database/schema.sql` | Creates the database, tables and all 247 codes. Safe to import again: saved links and admin accounts are kept. |
 | `tools/build-sql.js` | Rebuilds `database/schema.sql` from `index.html` (`node tools/build-sql.js`) after standards are added. |
+| `assets/` | KSUMC and CEA logos used in the header and as the faint background watermark. |
 | `.htaccess` | Stops the browser from opening the settings, SQL and tool files. |
 
 ## Managing links
