@@ -163,6 +163,27 @@ dialog#dlg::backdrop{background:#0008}
 #dlgF .err{color:var(--coral);font-weight:600;min-height:1em}
 #dlgF .foot{display:flex;gap:10px;justify-content:flex-end}
 @media(max-width:600px){#dlgF .two{grid-template-columns:1fr}}
+dialog.dlg2{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog.dlg2::backdrop{background:#0008}
+dialog.dlg2 form{padding:22px 24px;display:grid;gap:12px}
+dialog.dlg2 h3{font-size:22px}
+dialog.dlg2 label{display:grid;gap:4px;font-weight:600;font-size:15px}
+dialog.dlg2 input:not([type=checkbox]){font:16px "Source Sans 3",sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+dialog.dlg2 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog.dlg2 .chk{display:flex;align-items:center;gap:8px;font-weight:600}
+dialog.dlg2 .err{color:var(--coral);font-weight:600;min-height:1em}
+dialog.dlg2 .foot{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--card);padding-top:8px}
+@media(max-width:600px){dialog.dlg2 .two{grid-template-columns:1fr}}
+.tree{border:1px solid var(--line);border-radius:10px;max-height:52vh;overflow:auto;padding:6px 12px}
+.tree h4{margin:12px 0 4px;font-size:15px;color:var(--acc)}
+.tree label{display:flex!important;align-items:flex-start;gap:8px;font-weight:400!important;padding:3px 0}
+.tree label.s{font-weight:700!important}
+.tree label.u{padding-left:26px}
+.tree input{margin-top:5px}
+.tree .code{font-weight:700;min-width:70px}
+.pwbox{border:2px dashed #0084bd;border-radius:12px;padding:12px 16px;margin:10px 0;background:#0084bd11}
+.pwbox code{font-size:20px;font-weight:700;letter-spacing:.06em}
+.mine{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -208,15 +229,23 @@ dialog#dlg::backdrop{background:#0008}
  <p class="st" id="aSt" role="status">Connecting to the link store…</p>
  <div class="auth" id="auth" hidden>
   <form class="row3" id="authF">
-   <strong id="authT">Sign in to change links</strong>
-   <input class="sel" id="authU" name="username" autocomplete="username" placeholder="Username" aria-label="Username" required>
+   <strong id="authT">Sign in</strong>
+   <input class="sel" id="authU" name="username" autocomplete="username" placeholder="Email or admin username" aria-label="Email or admin username" required>
    <input class="sel" id="authP" name="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
    <button class="btn pri" id="authGo">Sign in</button>
    <span class="ap" id="authMsg" role="status"></span>
   </form>
-  <div class="row3" id="authOut" hidden><span>Signed in as <b id="authWho"></b>.</span><button class="btn" id="authLo" type="button">Sign out</button></div>
+  <div class="row3" id="authOut" hidden><span>Signed in as <b id="authWho"></b>. <span class="mine" id="authRole"></span></span><button class="btn" id="authPw" type="button">Change password</button><button class="btn" id="authLo" type="button">Sign out</button></div>
+  <form class="row3" id="pwF" hidden style="margin-top:10px">
+   <strong id="pwT">Change your password</strong>
+   <input class="sel" id="pwC" type="password" autocomplete="current-password" placeholder="Current password" aria-label="Current password" required>
+   <input class="sel" id="pwN" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" aria-label="New password" required>
+   <input class="sel" id="pwN2" type="password" autocomplete="new-password" placeholder="New password again" aria-label="New password again" required>
+   <button class="btn pri">Save password</button><button class="btn" type="button" id="pwX">Cancel</button>
+   <span class="ap" id="pwMsg" role="status"></span>
+  </form>
  </div>
- <nav class="tabs" id="tabs" aria-label="Admin sections"><a href="#admin" id="tabL" aria-current="page">Folder links</a><a href="#admin/standards" id="tabS">Standards</a></nav>
+ <nav class="tabs" id="tabs" aria-label="Admin sections"><a href="#admin" id="tabL" aria-current="page">Folder links</a><a href="#admin/standards" id="tabS">Standards</a><a href="#admin/members" id="tabM">Members</a></nav>
  <div id="tabLinks">
  <div class="atools">
   <label class="search sm" for="aq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="aq" type="search" placeholder="Search code or text" autocomplete="off"></label>
@@ -230,6 +259,23 @@ dialog#dlg::backdrop{background:#0008}
  </details>
  <p class="ap" id="aCount"></p>
  <div class="scroll"><table class="stack at"><thead><tr><th>Code</th><th>Requirement</th><th>OneDrive folder link</th><th>Actions</th></tr></thead><tbody id="ab"></tbody></table></div>
+ </div>
+ <div id="tabMem" hidden>
+  <p class="ap">The FMS taskforce. Members sign in with their email and can only change folder links for the standards you assign them; a standard includes all its sub-standards. The portal cannot send email, so use the key button to make a temporary password and pass it on yourself. Members choose their own password the first time they sign in.</p>
+  <p class="st" id="mSt" role="status"></p>
+  <div class="pwbox" id="mPw" hidden><div id="mPwT"></div><div class="row3"><code id="mPwV"></code><button class="btn" type="button" id="mPwCopy">Copy</button><button class="btn" type="button" id="mPwX">Done</button></div></div>
+  <div class="atools">
+   <label class="search sm" for="mq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mq" type="search" placeholder="Search name, email, site or department" autocomplete="off"></label>
+   <select id="mf" class="sel"><option value="all">All members</option><option value="none">No standards yet</option><option value="nopw">No password yet</option><option value="off">Turned off</option></select>
+   <button class="ib green wide" id="mAdd" type="button"></button>
+  </div>
+  <details class="bulk" id="mImp"><summary>Import members from Excel</summary>
+   <p class="ap">Copy the rows from the taskforce sheet (all columns, with or without the header row) and paste them here. Each row needs a name and an email. Members that already exist (same email) are updated, not duplicated. Rows with an email but no name, such as shared mailboxes, are skipped.</p>
+   <textarea id="mt" rows="6" placeholder="1&#9;Engineering&#9;KSUMC&#9;Name&#9;05…&#9;name@ksu.edu.sa&#9;Role"></textarea>
+   <div class="row3"><button class="btn pri" id="mgo" type="button">Import members</button><span id="mmsg" class="ap"></span></div>
+  </details>
+  <p class="ap" id="mCount"></p>
+  <div class="scroll"><table class="stack at st2"><thead><tr><th>Member</th><th>Email</th><th>Assigned standards</th><th>Status</th><th>Actions</th></tr></thead><tbody id="mb"></tbody></table></div>
  </div>
  <div id="tabStd" hidden>
   <p class="ap">Add, edit, turn off or delete standards and sub-standards. Turned-off items are hidden from the portal and the links list, but keep their folder link and details, so you can turn them back on later. Delete removes the item, its sub-standards and their folder links for good.</p>
@@ -268,6 +314,29 @@ dialog#dlg::backdrop{background:#0008}
  </details>
  <p class="err" id="fErr" role="alert"></p>
  <div class="foot"><button class="btn" type="button" id="fCancel">Cancel</button><button class="btn pri" id="fSave">Save</button></div>
+</form></dialog>
+<dialog id="mdlg" class="dlg2" aria-labelledby="mdlgT"><form id="mdlgF" method="dialog" novalidate>
+ <h3 id="mdlgT">Add member</h3>
+ <div class="two">
+  <label>Name<input id="mName" required autocomplete="off"></label>
+  <label>Email (used to sign in)<input id="mEmail" type="email" required autocomplete="off" spellcheck="false"></label>
+  <label>Mobile<input id="mPhone" autocomplete="off"></label>
+  <label>Role<input id="mRole" autocomplete="off" placeholder="e.g. Biomedical Rep."></label>
+  <label>Department<input id="mDept" autocomplete="off" placeholder="e.g. Engineering"></label>
+  <label>Site<input id="mSite" autocomplete="off" placeholder="e.g. KKUH"></label>
+ </div>
+ <label class="chk"><input type="checkbox" id="mOn" checked> Can sign in</label>
+ <p class="err" id="mErr" role="alert"></p>
+ <div class="foot"><button class="btn" type="button" id="mCancel">Cancel</button><button class="btn pri" id="mSave">Save</button></div>
+</form></dialog>
+<dialog id="adlg" class="dlg2" aria-labelledby="adlgT"><form id="adlgF" method="dialog" novalidate>
+ <h3 id="adlgT">Assign standards</h3>
+ <p class="ap">Tick a standard to give the member all its sub-standards, or tick single sub-standards only.</p>
+ <label class="search sm" for="aTq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="aTq" type="search" placeholder="Filter by code or text" autocomplete="off"></label>
+ <div class="tree" id="aTree"></div>
+ <p class="ap" id="aSum"></p>
+ <p class="err" id="aErr" role="alert"></p>
+ <div class="foot"><button class="btn" type="button" id="aClear">Clear all</button><button class="btn" type="button" id="aCancel">Cancel</button><button class="btn pri" id="aSave">Save</button></div>
 </form></dialog>
 <footer class="band"><div class="wrap cols">
  <div>
@@ -602,6 +671,9 @@ const ICON = {
   on: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   off: svg('<path d="m3 3 18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
   busy: svg('<circle cx="12" cy="12" r="8" stroke-dasharray="30 20"/>'),
+  key: svg('<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 7l3 3M14 9l2 2"/>'),
+  assign: svg('<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>'),
+  user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'),
 };
 const ib = (act, color, icon, label, extra = '') => `<button type="button" class="ib ${color}" data-act="${act}" title="${esc(label)}" aria-label="${esc(label)}"${extra}>${ICON[icon]}</button>`;
 
@@ -697,7 +769,15 @@ const stats = () => {
 buildPortal();
 
 /* ---------- Live link store and admin view ---------- */
-let rows = [], byCode = new Map();
+let mode = 'none', apiState = { csrf: '' };
+let rows = [], byCode = new Map(), parentOf = new Map();
+// Can the signed-in person change this code's link? Admins: all. Members: assigned only.
+const mine = c => {
+  if (mode !== 'api' || apiState.admin) return true;
+  const m = apiState.member; if (!m) return false;
+  return m.codes.includes(c) || m.codes.includes(parentOf.get(c));
+};
+const isMember = () => mode === 'api' && !apiState.admin && !!apiState.member;
 const aSt = document.getElementById('aSt'), ab = document.getElementById('ab');
 let db = null, canWrite = true;
 const setSt = (t, bad) => { aSt.textContent = t; aSt.classList.toggle('bad', !!bad); };
@@ -709,6 +789,7 @@ const aa = document.getElementById('aa');
 const buildLinks = () => {
   rows = DATA.flatMap(d => [{ c: d.c, t: d.t, a: d.a, std: true }, ...d.u.map(u => ({ c: u.c, t: u.t, a: d.a }))]);
   byCode = new Map(rows.map(r => [r.c.toUpperCase(), r]));
+  parentOf = new Map(DATA.flatMap(d => d.u.map(u => [u.c, d.c])));
   ab.innerHTML = rows.map(r => `<tr id="${rid(r.c)}" class="${r.std ? 'std' : ''}" data-c="${esc(r.c)}" data-a="${esc(r.a)}">
   <td>${esc(r.c)}</td><td>${esc(r.t)}<div class="meta2"></div></td>
   <td><input type="url" id="i-${rid(r.c)}" aria-label="OneDrive link for ${esc(r.c)}" placeholder="https://…" autocomplete="off"></td>
@@ -724,8 +805,9 @@ const patchRow = c => {
   const inp = tr.querySelector('input'), L = live[c], u = url(c);
   if (document.activeElement !== inp && !inp.classList.contains('dirty')) inp.value = L ? L.url : (u || '');
   tr.querySelector('.meta2').textContent = L ? 'Saved ' + fmt(L.updatedAt) : (u ? 'Built-in link from page source' : 'Not linked yet');
-  tr.querySelector('[data-act=del]').disabled = !L || !canWrite;
-  tr.querySelector('[data-act=save]').disabled = !canWrite;
+  tr.querySelector('[data-act=del]').disabled = !L || !canWrite || !mine(c);
+  tr.querySelector('[data-act=save]').disabled = !canWrite || !mine(c);
+  inp.readOnly = !canWrite || !mine(c);
   const o = tr.querySelector('[data-act=open]');
   if (u) { o.href = u; o.hidden = false; } else { o.removeAttribute('href'); o.hidden = true; }
 };
@@ -734,10 +816,15 @@ const filterRows = () => {
   let n = 0;
   for (const r of rows) {
     const tr = document.getElementById(rid(r.c));
-    const show = (ar === 'All' || r.a === ar) && (f === 'all' || (f === 'set') === !!url(r.c)) && (!q || (r.c + ' ' + r.t).toLowerCase().includes(q));
+    const show = (!isMember() || mine(r.c)) && (ar === 'All' || r.a === ar) && (f === 'all' || (f === 'set') === !!url(r.c)) && (!q || (r.c + ' ' + r.t).toLowerCase().includes(q));
     tr.hidden = !show; if (show) n++;
   }
-  document.getElementById('aCount').textContent = `Showing ${n} of ${rows.length} codes · ${codes.filter(url).length} linked`;
+  if (isMember()) {
+    const my = rows.filter(r => mine(r.c));
+    document.getElementById('aCount').textContent = my.length
+      ? `Showing ${n} of your ${my.length} assigned codes · ${my.filter(r => url(r.c)).length} linked`
+      : 'No standards are assigned to you yet. Ask the portal admin to assign them.';
+  } else document.getElementById('aCount').textContent = `Showing ${n} of ${rows.length} codes · ${codes.filter(url).length} linked`;
 };
 buildLinks();
 ['aq', 'af', 'aa'].forEach(id => document.getElementById(id).addEventListener('input', filterRows));
@@ -802,12 +889,15 @@ document.getElementById('bgo').addEventListener('click', async () => {
 /* ---------- Routing between portal and admin ---------- */
 const route = () => {
   const adm = location.hash === '#admin' || location.hash.startsWith('#admin/');
-  const stdTab = location.hash === '#admin/standards';
-  document.getElementById('tabLinks').hidden = stdTab;
+  if (mode === 'api' && apiState.member && !apiState.admin && (location.hash === '#admin/standards' || location.hash === '#admin/members')) { history.replaceState(null, '', '#admin'); }
+  const stdTab = location.hash === '#admin/standards', memTab = location.hash === '#admin/members';
+  document.getElementById('tabLinks').hidden = stdTab || memTab;
   document.getElementById('tabStd').hidden = !stdTab;
-  document.getElementById('lnkIntro').hidden = stdTab;
-  document.getElementById('tabL').setAttribute('aria-current', stdTab ? 'false' : 'page');
+  document.getElementById('tabMem').hidden = !memTab;
+  document.getElementById('lnkIntro').hidden = stdTab || memTab;
+  document.getElementById('tabL').setAttribute('aria-current', stdTab || memTab ? 'false' : 'page');
   document.getElementById('tabS').setAttribute('aria-current', stdTab ? 'page' : 'false');
+  document.getElementById('tabM').setAttribute('aria-current', memTab ? 'page' : 'false');
   document.getElementById('adm').hidden = !adm;
   document.querySelector('main').hidden = adm;
   document.querySelector('nav.jump').hidden = adm;
@@ -822,7 +912,6 @@ document.getElementById('navP').addEventListener('click', e => { e.preventDefaul
    Used when the page is not running on claude.ai. Same shape as the
    claude.ai link store, so the code above works with either. */
 const API = 'api.php';
-let mode = 'none', apiState = { csrf: '' };
 const apiListeners = [];
 const apiCall = async (action, body) => {
   let r, j;
@@ -840,16 +929,33 @@ const renderAuth = () => {
   const box = document.getElementById('auth');
   box.hidden = mode !== 'api';
   if (mode !== 'api') return;
-  const who = apiState.admin;
+  const adminName = apiState.admin, m = apiState.member;
+  const who = adminName ? 'admin:' + adminName : m ? 'member:' + m.id + ':' + m.mustChange + ':' + m.codes.join(',') : null;
   document.getElementById('authF').hidden = !!who;
   document.getElementById('authOut').hidden = !who;
-  document.getElementById('authWho').textContent = who || '';
-  document.getElementById('authT').textContent = apiState.needsSetup ? 'Create the first admin account' : 'Sign in to change links';
+  document.getElementById('authWho').textContent = adminName || (m ? `${m.name} (${m.email})` : '');
+  document.getElementById('authRole').textContent = adminName ? 'Admin: full access.' : m ? `Taskforce member: ${m.codes.length ? 'you can change links for your assigned standards.' : 'no standards assigned yet.'}` : '';
+  document.getElementById('authT').textContent = apiState.needsSetup ? 'Create the first admin account' : 'Sign in';
+  document.getElementById('authU').placeholder = apiState.needsSetup ? 'Admin username' : 'Email or admin username';
   document.getElementById('authGo').textContent = apiState.needsSetup ? 'Create account' : 'Sign in';
   document.getElementById('authP').autocomplete = apiState.needsSetup ? 'new-password' : 'current-password';
-  if (canWrite !== !!who) { canWrite = !!who; rows.forEach(r => patchRow(r.c)); }
-  if (lastWho !== who) { lastWho = who; stdRefresh(); }
+  const force = !!(m && m.mustChange);
+  if (force) { pwF.hidden = false; document.getElementById('pwT').textContent = 'Welcome. Choose your own password to continue'; document.getElementById('pwX').hidden = true; }
+  else if (!who) pwF.hidden = true;
+  if (!force) { document.getElementById('pwT').textContent = 'Change your password'; document.getElementById('pwX').hidden = false; }
+  document.getElementById('tabS').hidden = !adminName;
+  document.getElementById('tabM').hidden = !adminName;
+  if (!adminName && (location.hash === '#admin/standards' || location.hash === '#admin/members') && who) { location.hash = '#admin'; }
+  document.getElementById('lnkIntro').textContent = m && !adminName
+    ? 'These are the standards assigned to you. Paste the OneDrive share link for a standard or sub-standard and press the blue tick to save. The red bin removes a link.'
+    : lnkIntroText;
+  document.querySelector('#adm .ah').textContent = m && !adminName ? 'My standards' : 'Admin';
+  const cw = !!adminName || !!(m && !m.mustChange);
+  if (lastWho !== who) { lastWho = who; canWrite = cw; rows.forEach(r => patchRow(r.c)); filterRows(); stdRefresh(); memRefresh(); }
+  else if (canWrite !== cw) { canWrite = cw; rows.forEach(r => patchRow(r.c)); }
 };
+const pwF = document.getElementById('pwF');
+const lnkIntroText = document.getElementById('lnkIntro').textContent;
 let lastWho;
 const apiRefresh = async () => {
   const j = await apiCall('status');
@@ -886,14 +992,30 @@ document.getElementById('authF').addEventListener('submit', async e => {
     await apiCall(apiState.needsSetup ? 'setup' : 'login', body);
     document.getElementById('authP').value = '';
     await apiRefresh();
-    setSt('Signed in. You can now save and delete links.');
+    if (apiState.member && !location.hash.startsWith('#admin')) { location.hash = '#admin'; }
+    setSt(apiState.member && apiState.member.mustChange ? 'Signed in. Choose your own password below to continue.'
+      : apiState.member ? 'Signed in. Your assigned standards are listed below.' : 'Signed in. You can now save and delete links.');
   } catch (er) { msg.textContent = er.message || 'Could not sign in.'; }
   go.disabled = false;
 });
 document.getElementById('authLo').addEventListener('click', async () => {
   try { await apiCall('logout', {}); } catch (e) {}
-  apiState.admin = null; renderAuth();
+  apiState.admin = null; apiState.member = null; renderAuth();
   setSt('Signed out. Sign in to change links.');
+});
+document.getElementById('authPw').addEventListener('click', () => { pwF.hidden = false; document.getElementById('pwC').focus(); });
+document.getElementById('pwX').addEventListener('click', () => { pwF.hidden = true; pwF.reset(); document.getElementById('pwMsg').textContent = ''; });
+pwF.addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = document.getElementById('pwMsg');
+  const cur = document.getElementById('pwC').value, n1 = document.getElementById('pwN').value, n2 = document.getElementById('pwN2').value;
+  if (n1 !== n2) { msg.textContent = 'The two new passwords are not the same.'; return; }
+  try {
+    await apiCall('change_password', { current: cur, new: n1 });
+    pwF.reset(); pwF.hidden = true; msg.textContent = '';
+    await apiRefresh();
+    setSt('Your password is saved.' + (apiState.member ? ' Your assigned standards are listed below.' : ''));
+  } catch (er) { msg.textContent = er.message || 'Could not change the password.'; }
 });
 
 /* ---------- Standards manager (local server only) ---------- */
@@ -903,7 +1025,6 @@ const setS = (t, bad) => { sSt.textContent = t; sSt.classList.toggle('bad', !!ba
 document.getElementById('sAdd').innerHTML = ICON.add + '<span>Add standard</span>';
 const renderStd = () => {
   const on = mode === 'api' && !!apiState.admin;
-  document.getElementById('tabS').hidden = mode !== 'api';
   document.getElementById('sAdd').disabled = !on;
   if (mode !== 'api') { sb.innerHTML = ''; setS('Standards can only be managed on the local server (XAMPP).', true); return; }
   if (!on) { sb.innerHTML = ''; document.getElementById('sCount').textContent = ''; setS('Sign in above to manage standards.', true); return; }
@@ -1017,6 +1138,155 @@ sb.addEventListener('click', async e => {
   await stdRefresh();
 });
 
+/* ---------- Members (taskforce) manager: admin only ---------- */
+let MEMBERS = [];
+const mb = document.getElementById('mb'), mSt = document.getElementById('mSt');
+const setM = (t, bad) => { mSt.textContent = t; mSt.classList.toggle('bad', !!bad); };
+document.getElementById('mAdd').innerHTML = ICON.user + '<span>Add member</span>';
+const memRefresh = async () => {
+  if (mode !== 'api' || !apiState.admin) { MEMBERS = []; return renderMem(); }
+  try { MEMBERS = (await apiCall('members')).members; } catch (er) { setM('Could not load members. ' + (er.message || ''), true); }
+  renderMem();
+};
+const codeSummary = cs => !cs.length ? '<span class="mine">None yet</span>'
+  : `<b>${cs.length}</b> · <span class="mine">${esc(cs.slice(0, 6).join(', '))}${cs.length > 6 ? ' +' + (cs.length - 6) + ' more' : ''}</span>`;
+const renderMem = () => {
+  const on = mode === 'api' && !!apiState.admin;
+  document.getElementById('mAdd').disabled = !on; document.getElementById('mgo').disabled = !on;
+  if (!on) { mb.innerHTML = ''; document.getElementById('mCount').textContent = ''; setM(mode === 'api' ? 'Sign in as admin to manage members.' : 'Members can only be managed on the local server (XAMPP).', true); return; }
+  const qq = document.getElementById('mq').value.trim().toLowerCase(), f = document.getElementById('mf').value;
+  const list = MEMBERS.filter(m => (f === 'all' || (f === 'none' && !m.codes.length) || (f === 'nopw' && !m.hasPassword) || (f === 'off' && !m.active))
+    && (!qq || [m.name, m.email, m.site, m.department, m.role].join(' ').toLowerCase().includes(qq)));
+  mb.innerHTML = list.map(m => `<tr data-id="${m.id}" class="${m.active ? '' : 'off'}">
+    <td>${esc(m.name)}<div class="meta2">${esc([m.role, m.department, m.site].filter(Boolean).join(' · '))}</div></td>
+    <td>${esc(m.email)}${m.phone ? `<div class="meta2">${esc(m.phone)}</div>` : ''}</td>
+    <td>${codeSummary(m.codes)}</td>
+    <td>${!m.active ? '<span class="pill off">Off</span>' : !m.hasPassword ? '<span class="pill off">No password yet</span>' : m.mustChange ? '<span class="pill off">Temporary password</span>' : '<span class="pill">Active</span>'}${m.lastLogin ? `<div class="meta2">Last sign-in ${esc(fmt(m.lastLogin.replace(' ', 'T') + 'Z'))}</div>` : ''}</td>
+    <td><div class="acts">${ib('edit', 'blue', 'edit', 'Edit ' + m.name)}${ib('assign', 'green', 'assign', 'Assign standards to ' + m.name)}${ib('key', 'grey', 'key', (m.hasPassword ? 'Reset password for ' : 'Make a password for ') + m.name)}${m.active ? ib('tog', 'amber', 'off', 'Turn off ' + m.name) : ib('tog', 'green', 'on', 'Turn on ' + m.name)}${ib('del', 'red', 'trash', 'Delete ' + m.name)}</div></td></tr>`).join('')
+    || `<tr><td colspan="5">${MEMBERS.length ? 'Nothing matches.' : 'No members yet. Use "Import members from Excel" or "Add member".'}</td></tr>`;
+  document.getElementById('mCount').textContent = `Showing ${list.length} of ${MEMBERS.length} members · ${MEMBERS.filter(m => m.codes.length).length} with standards assigned`;
+};
+['mq', 'mf'].forEach(id => document.getElementById(id).addEventListener('input', renderMem));
+const memOf = id => MEMBERS.find(m => m.id === id);
+const mdlg = document.getElementById('mdlg'); let mEditId = 0;
+const openMem = m => {
+  mEditId = m ? m.id : 0;
+  document.getElementById('mdlgT').textContent = m ? 'Edit ' + m.name : 'Add member';
+  [['mName', 'name'], ['mEmail', 'email'], ['mPhone', 'phone'], ['mRole', 'role'], ['mDept', 'department'], ['mSite', 'site']].forEach(([id, k]) => fv(id).value = m ? m[k] || '' : '');
+  fv('mOn').checked = m ? m.active : true; fv('mErr').textContent = '';
+  mdlg.showModal(); fv('mName').focus();
+};
+fv('mCancel').addEventListener('click', () => mdlg.close());
+document.getElementById('mAdd').addEventListener('click', () => openMem(null));
+fv('mdlgF').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = { id: mEditId, name: fv('mName').value, email: fv('mEmail').value, phone: fv('mPhone').value, role: fv('mRole').value, department: fv('mDept').value, site: fv('mSite').value, active: fv('mOn').checked };
+  try { await apiCall('member_save', body); mdlg.close(); setM(`Saved ${body.name.trim()}.`); await memRefresh(); }
+  catch (er) { fv('mErr').textContent = er.message || 'Could not save.'; }
+});
+const showPw = (m, pw) => {
+  fv('mPwT').textContent = `Temporary password for ${m.name} (${m.email}). Give it to them in person or by your own email; it is shown only once. They will choose their own password when they first sign in.`;
+  fv('mPwV').textContent = pw; fv('mPw').hidden = false; fv('mPw').scrollIntoView({ block: 'nearest' });
+};
+fv('mPwCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(fv('mPwV').textContent); fv('mPwCopy').textContent = 'Copied'; setTimeout(() => fv('mPwCopy').textContent = 'Copy', 1500); } catch (e) {} });
+fv('mPwX').addEventListener('click', () => { fv('mPw').hidden = true; fv('mPwV').textContent = ''; });
+
+// Assign dialog: tree of all standards, including ones turned off.
+const adlg = document.getElementById('adlg'); let aMem = null;
+const aTree = document.getElementById('aTree');
+const aSync = () => {
+  aTree.querySelectorAll('input[data-p]').forEach(cb => { const p = aTree.querySelector(`input[data-c="${CSS.escape(cb.dataset.p)}"]`); cb.disabled = p.checked; if (p.checked) cb.checked = true; });
+  const picked = aPicked();
+  fv('aSum').textContent = picked.length ? `${picked.length} selected: ${picked.slice(0, 10).join(', ')}${picked.length > 10 ? ' …' : ''}` : 'Nothing selected.';
+};
+const aPicked = () => [...aTree.querySelectorAll('input[data-c]:checked')].filter(cb => !cb.dataset.p || !aTree.querySelector(`input[data-c="${CSS.escape(cb.dataset.p)}"]`).checked).map(cb => cb.dataset.c);
+const openAssign = m => {
+  aMem = m; fv('adlgT').textContent = 'Assign standards to ' + m.name; fv('aErr').textContent = ''; fv('aTq').value = '';
+  const list = toData(ALL), has = new Set(m.codes);
+  let html = '', lastA = null;
+  for (const d of list) {
+    if (d.a !== lastA) { html += `<h4>${esc(d.a)}</h4>`; lastA = d.a; }
+    html += `<div class="grp"><label class="s"><input type="checkbox" data-c="${esc(d.c)}"${has.has(d.c) ? ' checked' : ''}><span class="code">${esc(d.c)}</span><span>${esc(d.t)}${d.en ? '' : ' (off)'}</span></label>`
+      + d.u.map(u => `<label class="u"><input type="checkbox" data-c="${esc(u.c)}" data-p="${esc(d.c)}"${has.has(u.c) ? ' checked' : ''}><span class="code">${esc(u.c)}</span><span>${esc(u.t)}${u.en ? '' : ' (off)'}</span></label>`).join('') + '</div>';
+  }
+  aTree.innerHTML = html; aSync(); adlg.showModal();
+};
+aTree.addEventListener('change', aSync);
+fv('aTq').addEventListener('input', () => {
+  const qq = fv('aTq').value.trim().toLowerCase();
+  aTree.querySelectorAll('.grp').forEach(g => {
+    const labels = [...g.querySelectorAll('label')];
+    const hit = !qq || labels.some(l => l.textContent.toLowerCase().includes(qq));
+    g.hidden = !hit;
+  });
+});
+fv('aClear').addEventListener('click', () => { aTree.querySelectorAll('input').forEach(cb => cb.checked = false); aSync(); });
+fv('aCancel').addEventListener('click', () => adlg.close());
+fv('adlgF').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { const r = await apiCall('member_assign', { id: aMem.id, codes: aPicked() }); adlg.close(); setM(`${aMem.name} now has ${r.codes.length} standard${r.codes.length === 1 ? '' : 's'} assigned.`); await memRefresh(); }
+  catch (er) { fv('aErr').textContent = er.message || 'Could not save.'; }
+});
+
+mb.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const m = memOf(+b.closest('tr').dataset.id); if (!m) return;
+  const act = b.dataset.act;
+  if (act === 'edit') return openMem(m);
+  if (act === 'assign') return openAssign(m);
+  if (act === 'del' && !arm(b, 'Delete member?')) return;
+  if (act === 'key' && m.hasPassword && !b.dataset.armed2) { b.dataset.armed2 = 1; b.innerHTML = ICON.key + '<span>Replace password?</span>'; setTimeout(() => { delete b.dataset.armed2; b.innerHTML = ICON.key; }, 3500); return; }
+  b.disabled = true; b.innerHTML = ICON.busy;
+  try {
+    if (act === 'key') { const r = await apiCall('member_password', { id: m.id }); showPw(m, r.password); setM(''); }
+    if (act === 'tog') { await apiCall('member_save', { ...m, active: !m.active }); setM(`${m.name} is now turned ${m.active ? 'off' : 'on'}.`); }
+    if (act === 'del') { await apiCall('member_delete', { id: m.id }); setM(`Deleted ${m.name}.`); }
+  } catch (er) { if (denied(er)) { setM('Your sign-in has ended. Sign in again.', true); apiRefresh().catch(() => {}); } else setM(`Could not change ${m.name}. ${er.message || ''}`, true); }
+  await memRefresh();
+});
+
+// Import: rows pasted from Excel (tab-separated) or CSV.
+const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+const parseMembers = text => {
+  const clean = v => (v || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+  const out = [], skipped = []; let head = null;
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const cells = (line.includes('\t') ? line.split('\t') : line.split(',')).map(clean);
+    const low = cells.map(c => c.toLowerCase());
+    if (!head && low.some(c => /^e-?mail/.test(c))) {
+      head = {};
+      low.forEach((c, i) => {
+        if (/mail/.test(c)) head.email = i; else if (/name/.test(c) && head.name === undefined) head.name = i;
+        else if (/mobile|phone|tel/.test(c)) head.phone = i; else if (/dep/.test(c)) head.department = i;
+        else if (/site|hospital|facility/.test(c)) head.site = i; else if (/role|position|title/.test(c)) head.role = i;
+      });
+      continue;
+    }
+    const ei = cells.findIndex(c => EMAIL.test(c));
+    if (ei < 0) { if (cells.some(Boolean)) skipped.push(cells.filter(Boolean).join(' ').slice(0, 40)); continue; }
+    const at = k => head && head[k] !== undefined ? cells[head[k]] || '' : '';
+    // Without a header, use the taskforce sheet layout: No, Department, Site, Name, Mobile, Email, Role.
+    const r = head ? { name: at('name'), email: cells[ei], phone: at('phone'), department: at('department'), site: at('site'), role: at('role') }
+      : { name: cells[ei - 2] || '', email: cells[ei], phone: cells[ei - 1] || '', site: cells[ei - 3] || '', department: cells[ei - 4] || '', role: cells[ei + 1] || '' };
+    if (!r.name || EMAIL.test(r.name)) { skipped.push(r.email + ' (no name)'); continue; }
+    out.push(r);
+  }
+  return { rows: out, skipped };
+};
+document.getElementById('mgo').addEventListener('click', async () => {
+  const msg = document.getElementById('mmsg');
+  const { rows: list, skipped } = parseMembers(document.getElementById('mt').value);
+  if (!list.length) { msg.textContent = 'No rows with a name and an email were found.' + (skipped.length ? ' Skipped: ' + skipped.join(' | ') : ''); return; }
+  try {
+    const r = await apiCall('member_import', { rows: list });
+    const sk = skipped.concat(r.skipped || []);
+    msg.textContent = `Added ${r.added}, updated ${r.updated}.` + (sk.length ? ` Skipped ${sk.length}: ${sk.join(' | ')}` : '');
+    if (!sk.length) document.getElementById('mt').value = '';
+    await memRefresh();
+  } catch (er) { msg.textContent = 'Could not import. ' + (er.message || ''); }
+});
+
 /* ---------- Connect ---------- */
 const tmo = setTimeout(() => setSt('The link store cannot be reached yet. Showing built-in links; saved links may be missing.', true), 10000);
 (async () => {
@@ -1028,7 +1298,7 @@ const tmo = setTimeout(() => setSt('The link store cannot be reached yet. Showin
     catch (e) { apiErr = e; }
   }
   if (!db) {
-    renderStd();
+    renderStd(); renderMem(); document.getElementById('tabS').hidden = true; document.getElementById('tabM').hidden = true;
     clearTimeout(tmo); canWrite = false; rows.forEach(r => patchRow(r.c));
     setSt(apiErr && apiErr.message ? apiErr.message + ' Showing built-in links only.'
       : 'The link store is not available here. Showing built-in links only. To save links, open the page through XAMPP (http://localhost/cbahi2027/) or on claude.ai.', true);

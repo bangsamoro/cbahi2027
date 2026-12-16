@@ -51,3 +51,29 @@ CREATE TABLE IF NOT EXISTS meta (
   k VARCHAR(40)  NOT NULL PRIMARY KEY,
   v VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Taskforce members. They sign in with their email and a password the admin
+-- issues from Admin > Members (they choose their own at first sign-in).
+CREATE TABLE IF NOT EXISTS members (
+  id            INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name          VARCHAR(120) NOT NULL,
+  email         VARCHAR(190) NOT NULL UNIQUE,
+  phone         VARCHAR(40)  NULL,
+  department    VARCHAR(120) NULL,
+  site          VARCHAR(60)  NULL,
+  role          VARCHAR(120) NULL,
+  active        TINYINT(1)   NOT NULL DEFAULT 1,
+  password_hash VARCHAR(255) NULL,
+  must_change   TINYINT(1)   NOT NULL DEFAULT 1,
+  last_login    TIMESTAMP    NULL,
+  created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Standards assigned to each member. A standard includes its sub-standards.
+CREATE TABLE IF NOT EXISTS member_codes (
+  member_id INT         NOT NULL,
+  code      VARCHAR(20) NOT NULL,
+  PRIMARY KEY (member_id, code),
+  CONSTRAINT fk_mc_member FOREIGN KEY (member_id) REFERENCES members (id) ON DELETE CASCADE,
+  CONSTRAINT fk_mc_code FOREIGN KEY (code) REFERENCES codes (code) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
