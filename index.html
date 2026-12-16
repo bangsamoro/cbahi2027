@@ -104,6 +104,8 @@ footer code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:1
 .bulk[open]{padding-bottom:12px}.bulk>p,.bulk>textarea,.bulk>.row3{margin-inline:16px}
 textarea{width:calc(100% - 32px);font:15px/1.4 ui-monospace,monospace;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .row3{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.auth{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--card)}
+.auth input.sel{width:200px}.auth .row3{margin-top:0}
 .btn.pri{background:#0084bd;color:#fff;border-color:#0084bd}
 .btn.del{color:var(--coral)}.btn.del.arm{background:var(--coral);color:#fff;border-color:var(--coral)}
 .btn:disabled{opacity:.45;cursor:default}
@@ -158,8 +160,18 @@ table.at{width:100%;border-collapse:collapse;font-size:15px}
 </div></main>
 <section class="band" id="adm" hidden><div class="wrap">
  <h2 class="ah">Manage folder links</h2>
- <p class="ap">Paste the OneDrive share link for any standard or sub-standard and press Save. Delete removes the link and the folder goes back to "Temporary link". Changes show on the portal straight away for everyone. Only people with edit access to this page can save.</p>
+ <p class="ap">Paste the OneDrive share link for any standard or sub-standard and press Save. Delete removes the link and the folder goes back to "Temporary link". Changes show on the portal for everyone. Only signed-in admins can save.</p>
  <p class="st" id="aSt" role="status">Connecting to the link store…</p>
+ <div class="auth" id="auth" hidden>
+  <form class="row3" id="authF">
+   <strong id="authT">Sign in to change links</strong>
+   <input class="sel" id="authU" name="username" autocomplete="username" placeholder="Username" aria-label="Username" required>
+   <input class="sel" id="authP" name="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+   <button class="btn pri" id="authGo">Sign in</button>
+   <span class="ap" id="authMsg" role="status"></span>
+  </form>
+  <div class="row3" id="authOut" hidden><span>Signed in as <b id="authWho"></b>.</span><button class="btn" id="authLo" type="button">Sign out</button></div>
+ </div>
  <div class="atools">
   <label class="search sm" for="aq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="aq" type="search" placeholder="Search code or text" autocomplete="off"></label>
   <select id="af" class="sel"><option value="all">All codes</option><option value="set">Linked</option><option value="unset">Not linked yet</option></select>
@@ -586,7 +598,7 @@ rows.forEach(r => patchRow(r.c)); filterRows();
 ['aq', 'af', 'aa'].forEach(id => document.getElementById(id).addEventListener('input', filterRows));
 
 const denied = e => e && e.code === 'invalid_argument';
-const noWrite = () => { canWrite = false; setSt('You can view links but not change them. Ask the page owner for Editor access.', true); rows.forEach(r => patchRow(r.c)); };
+const noWrite = () => { canWrite = false; setSt(mode === 'api' ? 'Your sign-in has ended. Sign in again to change links.' : 'You can view links but not change them. Ask the page owner for Editor access.', true); if (mode === 'api') apiRefresh().catch(() => {}); rows.forEach(r => patchRow(r.c)); };
 const save = async (c, u) => {
   if (!db) throw { code: 'unavailable', message: 'Link store not connected' };
   await db.doc('links/' + c).set({ code: c, url: u, updatedAt: new Date().toISOString() });
@@ -647,18 +659,106 @@ const route = () => {
 window.addEventListener('hashchange', route); route();
 document.getElementById('navP').addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); route(); window.scrollTo(0, 0); });
 
+/* ---------- Local server (XAMPP: api.php + MySQL) ----------
+   Used when the page is not running on claude.ai. Same shape as the
+   claude.ai link store, so the code above works with either. */
+const API = 'api.php';
+let mode = 'none', apiState = { csrf: '' };
+const apiListeners = [];
+const apiCall = async (action, body) => {
+  let r, j;
+  try {
+    r = await fetch(API + '?action=' + action, body === undefined
+      ? { cache: 'no-store', credentials: 'same-origin' }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': apiState.csrf }, body: JSON.stringify(body) });
+    j = await r.json();
+  } catch (e) { throw { code: 'unavailable', message: '' }; }
+  if (j && j.csrf) apiState.csrf = j.csrf;
+  if (!r.ok) throw { code: j.error === 'not_signed_in' ? 'invalid_argument' : (j.error || 'error'), message: j.message || '' };
+  return j;
+};
+const renderAuth = () => {
+  const box = document.getElementById('auth');
+  box.hidden = mode !== 'api';
+  if (mode !== 'api') return;
+  const who = apiState.admin;
+  document.getElementById('authF').hidden = !!who;
+  document.getElementById('authOut').hidden = !who;
+  document.getElementById('authWho').textContent = who || '';
+  document.getElementById('authT').textContent = apiState.needsSetup ? 'Create the first admin account' : 'Sign in to change links';
+  document.getElementById('authGo').textContent = apiState.needsSetup ? 'Create account' : 'Sign in';
+  document.getElementById('authP').autocomplete = apiState.needsSetup ? 'new-password' : 'current-password';
+  if (canWrite !== !!who) { canWrite = !!who; rows.forEach(r => patchRow(r.c)); }
+};
+const apiRefresh = async () => {
+  const j = await apiCall('status');
+  Object.assign(apiState, j);
+  const snap = { size: j.links.length, metadata: { fromCache: false }, docs: j.links.map(l => ({ id: l.code, data: () => ({ url: l.url, updatedAt: l.updatedAt }) })) };
+  renderAuth();
+  apiListeners.forEach(f => f(snap));
+  return j;
+};
+let apiTimer;
+const apiSoon = () => { clearTimeout(apiTimer); apiTimer = setTimeout(() => apiRefresh().catch(() => {}), 200); };
+const apiDb = {
+  doc: path => {
+    const c = path.split('/')[1];
+    return {
+      set: async v => { await apiCall('save', { code: c, url: v.url }); apiSoon(); },
+      delete: async () => { await apiCall('delete', { code: c }); apiSoon(); },
+    };
+  },
+  collection: () => ({
+    onSnapshot: (cb, err) => {
+      apiListeners.push(cb);
+      apiRefresh().catch(err);
+      setInterval(() => { if (!document.hidden) apiRefresh().catch(() => {}); }, 30000);
+    },
+  }),
+};
+document.getElementById('authF').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = document.getElementById('authMsg'), go = document.getElementById('authGo');
+  const body = { username: document.getElementById('authU').value.trim(), password: document.getElementById('authP').value };
+  go.disabled = true; msg.textContent = '';
+  try {
+    await apiCall(apiState.needsSetup ? 'setup' : 'login', body);
+    document.getElementById('authP').value = '';
+    await apiRefresh();
+    setSt('Signed in. You can now save and delete links.');
+  } catch (er) { msg.textContent = er.message || 'Could not sign in.'; }
+  go.disabled = false;
+});
+document.getElementById('authLo').addEventListener('click', async () => {
+  try { await apiCall('logout', {}); } catch (e) {}
+  apiState.admin = null; renderAuth();
+  setSt('Signed out. Sign in to change links.');
+});
+
 /* ---------- Connect ---------- */
 const tmo = setTimeout(() => setSt('The link store cannot be reached yet. Showing built-in links; saved links may be missing.', true), 10000);
 (async () => {
   try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
-  if (!db) { clearTimeout(tmo); setSt('The link store is not available in this view (sign in to claude.ai). Showing built-in links only.', true); canWrite = false; rows.forEach(r => patchRow(r.c)); return; }
+  if (db) mode = 'claude';
+  let apiErr = null;
+  if (!db && location.protocol.startsWith('http')) {
+    try { Object.assign(apiState, await apiCall('status')); db = apiDb; mode = 'api'; renderAuth(); }
+    catch (e) { apiErr = e; }
+  }
+  if (!db) {
+    clearTimeout(tmo); canWrite = false; rows.forEach(r => patchRow(r.c));
+    setSt(apiErr && apiErr.message ? apiErr.message + ' Showing built-in links only.'
+      : 'The link store is not available here. Showing built-in links only. To save links, open the page through XAMPP (http://localhost/cbahi2027/) or on claude.ai.', true);
+    return;
+  }
+  let greeted = false;
   db.collection('links').onSnapshot(snap => {
     const next = {};
     for (const d of snap.docs) { const v = d.data() || {}; if (typeof v.url === 'string' && okUrl(v.url) && byCode.has(d.id.toUpperCase())) next[byCode.get(d.id.toUpperCase()).c] = { url: v.url, updatedAt: String(v.updatedAt || '') }; }
     const changed = new Set([...Object.keys(live), ...Object.keys(next)].filter(c => (live[c] || {}).url !== (next[c] || {}).url || (live[c] || {}).updatedAt !== (next[c] || {}).updatedAt));
     for (const k of Object.keys(live)) delete live[k];
     Object.assign(live, next);
-    if (!snap.metadata.fromCache) { clearTimeout(tmo); if (canWrite) setSt(`Connected. ${snap.size} saved link${snap.size === 1 ? '' : 's'} in the store.`); }
+    if (!snap.metadata.fromCache && !greeted) { greeted = true; clearTimeout(tmo); if (canWrite) setSt(`Connected. ${snap.size} saved link${snap.size === 1 ? '' : 's'} in the store.`); else if (mode === 'api') setSt(`Connected to the local database. ${snap.size} saved link${snap.size === 1 ? '' : 's'}. Sign in to change links.`); }
     changed.forEach(patchRow); filterRows(); stats();
     if (changed.size) render();
   }, er => { clearTimeout(tmo); setSt('Lost connection to the link store. Reload the page to reconnect.', true); });

@@ -1,0 +1,6 @@
+# Keep settings, SQL and build scripts out of the browser.
+<FilesMatch "^(config(\.sample)?\.php|.*\.sql|.*\.md|\..*)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 /(database|tools|\.git)(/|$)
+DirectoryIndex index.html
