@@ -11,7 +11,7 @@
 /* =====================================================================
    HOW TO ADD ONEDRIVE LINKS: scroll to the LINKS object at the top of the
    <script> near the end of this file. Replace each "#" with the folder's
-   OneDrive share URL. Anything left as "#" shows as a temporary link.
+   OneDrive share URL. Anything left as "#" opens DEFAULT_FOLDER (the shared FMS chapter folder).
    ===================================================================== */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c161c);--card:light-dark(#ffffff,#122029);--ink:light-dark(#000000,#eef2f4);--muted:light-dark(#4f6370,#a9bac4);--line:light-dark(#dcd8c6,#24343e);--green:light-dark(#0084bd,#0a5f86);--lime:#e3e0d2;--coral:#c8102e;--soft:light-dark(#f3f1e9,#16262f);--acc:light-dark(#006a98,#6cc4ea);--grey:#748995}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -246,7 +246,7 @@ body.searching .ctl{display:none}
 </div></main>
 <section class="band" id="adm" hidden><div class="wrap">
  <h2 class="ah">Admin</h2>
- <p class="ap" id="lnkIntro">Paste the OneDrive share link for any standard or sub-standard and press Save. Delete removes the link and the folder goes back to "Temporary link". Changes show on the portal for everyone. Only signed-in admins can save.</p>
+ <p class="ap" id="lnkIntro">Paste the OneDrive share link for any standard or sub-standard and press Save. Delete removes the link and the folder goes back to the default FMS chapter folder. Changes show on the portal for everyone. Only signed-in admins can save.</p>
  <p class="st" id="aSt" role="status">Connecting to the link store…</p>
  <div class="auth" id="auth" hidden>
   <form class="row3" id="authF">
@@ -364,7 +364,7 @@ body.searching .ctl{display:none}
   <h2>How to use the folders</h2>
   <ul>
    <li>Click the folder icon beside a standard for its main evidence folder, or beside a sub-standard for that requirement's folder.</li>
-   <li>A dashed folder with a "Temporary link" tag has no OneDrive folder yet.</li>
+   <li>A dashed folder with a "Default folder" tag has no folder of its own yet. It opens the shared KSUMC CBAHI FMS chapter folder on SharePoint.</li>
    <li>Name files with the code first, for example <code>FMS.20.4 Extinguisher inspection Jan 2027.pdf</code>.</li>
   </ul>
  </div>
@@ -383,6 +383,8 @@ body.searching .ctl{display:none}
    Example:  "FMS.1": "https://yourorg-my.sharepoint.com/:f:/g/personal/...",
    Keys are standard (FMS.n) and sub-standard (FMS.n.m) codes.
    ==================================================================== */
+/* Folder opened for any code that has no own link yet ("#" below, and nothing saved in Admin). */
+const DEFAULT_FOLDER = "https://ksusa.sharepoint.com/sites/CEA/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FCEA%2FShared%20Documents%2FKSUMC%20CBAHI%20FMS%2DCHAPTER%202027&viewid=0d7b0462%2Dcce2%2D4b46%2D9f7d%2D17d1a0d0dc08";
 const LINKS = {
   "FMS.1": "#",   // Facility management and safety program
   "FMS.1.1": "#",
@@ -707,16 +709,16 @@ const folder = (c, label, sm) => {
   const u = url(c);
   return u
     ? `<a class="fold${sm ? ' sm' : ''}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Open folder for ${esc(label)}">${icon}</a>`
-    : `<a class="fold tmp${sm ? ' sm' : ''}" href="#" data-tmp="${esc(c)}" aria-label="Temporary link for ${esc(label)}">${icon}</a>`;
+    : `<a class="fold tmp${sm ? ' sm' : ''}" href="${esc(DEFAULT_FOLDER)}" target="_blank" rel="noopener" title="Opens the shared CBAHI FMS chapter folder (no own folder yet)" aria-label="Open the default FMS chapter folder for ${esc(label)}">${icon}</a>`;
 };
-const linkTag = c => url(c) ? '<span class="tag ok">Folder linked</span>' : '<span class="tag tmp">Temporary link</span>';
+const linkTag = c => url(c) ? '<span class="tag ok">Folder linked</span>' : '<span class="tag tmp">Default folder</span>';
 
 const subText = u => [u.c, u.t, u.ac || '', u.sh || '', u.m || '', ...(u.d || []).flat()].join(' ');
 const gap = u => u.r !== undefined && (u.r !== '2' || !!u.m);
 const res = r => r === '2' ? '<span class="tag met">Internal survey: met (2)</span>' : r === '1' ? '<span class="tag pm">Internal survey: partially met (1)</span>' : r === '0' ? '<span class="tag pm">Internal survey: not met (0)</span>' : '';
 const subHtml = (u, words) => `<li>${folder(u.c, u.c, true)}<div class="txt"><span class="code">${hl(u.c, words)}</span>${hl(u.t, words)}
   ${u.ac ? `<div class="det"><b>Activity:</b> ${hl(u.ac, words)} · <b>Shared by:</b> ${hl(u.sh, words)}</div>` : ''}
-  ${u.r !== undefined || !url(u.c) ? `<div class="tags">${res(u.r)}${url(u.c) ? '' : '<span class="tag tmp">Temporary link</span>'}</div>` : ''}
+  ${u.r !== undefined || !url(u.c) ? `<div class="tags">${res(u.r)}${url(u.c) ? '' : '<span class="tag tmp">Default folder</span>'}</div>` : ''}
   ${u.m ? `<div class="cm"><b>Survey comment:</b> ${hl(u.m, words)}</div>` : ''}
   ${u.d && u.d.length ? `<ul class="docs">${u.d.map(([t, s]) => `<li><b>Required document: ${hl(t, words)}</b><span>${hl(s, words)}</span></li>`).join('')}</ul>` : ''}
   </div></li>`;
@@ -784,12 +786,6 @@ document.getElementById('expand').addEventListener('click', () => { openAll = tr
 document.getElementById('collapse').addEventListener('click', () => { openAll = false; document.querySelectorAll('#list details').forEach(d => d.open = false); });
 
 const toast = document.getElementById('toast'); let tt;
-document.getElementById('list').addEventListener('click', e => {
-  const a = e.target.closest('a[data-tmp]'); if (!a) return;
-  e.preventDefault();
-  toast.textContent = a.dataset.tmp + ': OneDrive folder not linked yet (temporary link).';
-  toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2600);
-});
 const stats = () => {
   const linked = codes.filter(url).length;
   document.getElementById('nLinked').textContent = linked + ' of ' + codes.length;
