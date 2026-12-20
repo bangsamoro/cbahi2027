@@ -184,6 +184,26 @@ dialog.dlg2 .foot{display:flex;gap:10px;justify-content:flex-end;position:sticky
 .pwbox{border:2px dashed #0084bd;border-radius:12px;padding:12px 16px;margin:10px 0;background:#0084bd11}
 .pwbox code{font-size:20px;font-weight:700;letter-spacing:.06em}
 .mine{font-size:13px;color:var(--muted)}
+/* compact header while searching */
+body.searching header.band{position:sticky;top:0;z-index:6;padding-block:12px;box-shadow:0 6px 18px #00000040}
+body.searching header .kick,body.searching header p.lead,body.searching header .stats,body.searching nav.jump,body.searching header::after{display:none}
+body.searching .brandbar{margin-bottom:8px;flex-wrap:nowrap}
+body.searching .logos{gap:8px}
+body.searching .logos img{width:40px;height:40px}
+body.searching header h1{display:none}
+body.searching .tools{margin-top:6px;gap:8px}
+body.searching .search input{height:46px}
+body.searching .chip{min-height:32px;padding:4px 12px;font-size:14px;flex:none;white-space:nowrap}
+body.searching .row2{flex-wrap:nowrap;min-width:0}
+body.searching .row2 .lbl{flex:none}
+body.searching .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+body.searching main.band{padding-top:20px}
+@media(max-width:700px){body.searching .row2{display:none}}
+.hits{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:#0084bd;color:#fff;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:17px}
+.hits b{font-size:20px}
+.hits .btn{margin-left:auto;background:#fff;color:#00405c;border-color:#fff}
+body.searching .card{border-top-color:var(--lime);box-shadow:0 0 0 2px #0084bd33}
+body.searching .ctl{display:none}
 </style>
 </head>
 <body>
@@ -220,6 +240,7 @@ dialog.dlg2 .foot{display:flex;gap:10px;justify-content:flex-end;position:sticky
 </header>
 <nav class="jump"><div class="scroll" id="jump"></div></nav>
 <main class="band"><div class="wrap">
+ <div class="hits" id="hits" role="status" hidden></div>
  <div class="ctl"><button class="btn" id="expand">Expand all</button><button class="btn" id="collapse">Collapse all</button></div>
  <div id="list"></div>
 </div></main>
@@ -704,7 +725,7 @@ const render = () => {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hit = s => words.every(w => s.toLowerCase().includes(w));
   const was = new Set([...document.querySelectorAll('#list details[open]')].map(x => x.closest('.card').id));
-  let html = '';
+  let html = '', nCard = 0, nHit = 0;
   for (const a of AREAS) {
     if (area !== 'All' && area !== a) continue;
     const cards = DATA.filter(d => d.a === a).map(d => {
@@ -716,6 +737,7 @@ const render = () => {
       const subHits = words.length ? subs.filter(u => hit(subText(u))) : [];
       if (!selfHit && !subHits.length) return '';
       const list = selfHit ? subs : subHits;
+      nCard++; nHit += words.length ? (subHits.length || (selfHit ? 1 : 0)) : 0;
       const open = (words.length && subHits.length) || view === 'gap' || openAll || was.has(d.c.replace('.', '-')) ? ' open' : '';
       return `<article class="card" id="${esc(d.c.replace('.', '-'))}">
         <div class="top">${folder(d.c, d.c)}
@@ -727,7 +749,10 @@ const render = () => {
     const cs = DATA.filter(d => d.a === a).map(d => d.c);
     if (cards) html += `<section class="area" id="${slug(a)}"><h2>${esc(a)} <small>${cs.length > 1 ? esc(cs[0] + ' to ' + cs[cs.length - 1]) : esc(cs[0])}</small></h2><div class="grid">${cards}</div></section>`;
   }
-  document.getElementById('list').innerHTML = html || '<p class="empty">No standards match. Try a code such as FMS.21, or a word such as "alarm".</p>';
+  document.getElementById('list').innerHTML = html || '<p class="empty">No standards match. Try a code such as FMS.21, or a word such as "alarm".</p>';  const hits = document.getElementById('hits');
+  document.body.classList.toggle('searching', !!words.length);
+  hits.hidden = !words.length;
+  if (words.length) hits.innerHTML = `<span><b>${nCard}</b> standard${nCard === 1 ? ' matches' : 's match'} <b>"${esc(q)}"</b>${nHit ? ` · ${nHit} matching item${nHit === 1 ? '' : 's'} opened and highlighted` : ''}</span><button class="btn" type="button" id="clearQ">Clear search</button>`;
 };
 
 let openAll = false;
@@ -750,7 +775,11 @@ const buildPortal = () => {
 areasEl.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; area = b.dataset.a; areasEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); render(); });
 const viewsEl = document.getElementById('views');
 viewsEl.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; view = b.dataset.v; viewsEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); render(); });
-document.getElementById('q').addEventListener('input', e => { q = e.target.value.trim(); render(); });
+const qEl = document.getElementById('q');
+const toResults = () => { const m = document.querySelector('main.band'); if (m && window.scrollY > m.offsetTop) window.scrollTo({ top: 0 }); };
+qEl.addEventListener('input', e => { const was = !!q; q = e.target.value.trim(); render(); if (q && !was) window.scrollTo({ top: 0 }); else if (q) toResults(); });
+qEl.addEventListener('keydown', e => { if (e.key === 'Escape' && qEl.value) { qEl.value = ''; q = ''; render(); } });
+document.getElementById('hits').addEventListener('click', e => { if (!e.target.closest('#clearQ')) return; qEl.value = ''; q = ''; render(); window.scrollTo({ top: 0 }); qEl.focus(); });
 document.getElementById('expand').addEventListener('click', () => { openAll = true; document.querySelectorAll('#list details').forEach(d => d.open = true); });
 document.getElementById('collapse').addEventListener('click', () => { openAll = false; document.querySelectorAll('#list details').forEach(d => d.open = false); });
 
@@ -902,6 +931,7 @@ const route = () => {
   document.querySelector('main').hidden = adm;
   document.querySelector('nav.jump').hidden = adm;
   document.getElementById('ptools').hidden = adm;
+  document.body.classList.toggle('searching', !adm && !!q);
   document.getElementById('navA').setAttribute('aria-current', adm ? 'page' : 'false');
   document.getElementById('navP').setAttribute('aria-current', adm ? 'false' : 'page');
 };
