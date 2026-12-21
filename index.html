@@ -352,12 +352,12 @@ body.searching .ctl{display:none}
 </form></dialog>
 <dialog id="adlg" class="dlg2" aria-labelledby="adlgT"><form id="adlgF" method="dialog" novalidate>
  <h3 id="adlgT">Assign standards</h3>
- <p class="ap">Tick a standard to give the member all its sub-standards, or tick single sub-standards only.</p>
+ <p class="ap">Tick a standard to give the member all its sub-standards, or tick single sub-standards only. Select all ticks every standard; with a filter typed, it ticks only the standards shown.</p>
  <label class="search sm" for="aTq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="aTq" type="search" placeholder="Filter by code or text" autocomplete="off"></label>
  <div class="tree" id="aTree"></div>
  <p class="ap" id="aSum"></p>
  <p class="err" id="aErr" role="alert"></p>
- <div class="foot"><button class="btn" type="button" id="aClear">Clear all</button><button class="btn" type="button" id="aCancel">Cancel</button><button class="btn pri" id="aSave">Save</button></div>
+ <div class="foot"><button class="btn" type="button" id="aAll">Select all</button><button class="btn" type="button" id="aClear">Clear all</button><button class="btn" type="button" id="aCancel">Cancel</button><button class="btn pri" id="aSave">Save</button></div>
 </form></dialog>
 <footer class="band"><div class="wrap cols">
  <div>
@@ -1227,7 +1227,7 @@ const aSync = () => {
 };
 const aPicked = () => [...aTree.querySelectorAll('input[data-c]:checked')].filter(cb => !cb.dataset.p || !aTree.querySelector(`input[data-c="${CSS.escape(cb.dataset.p)}"]`).checked).map(cb => cb.dataset.c);
 const openAssign = m => {
-  aMem = m; fv('adlgT').textContent = 'Assign standards to ' + m.name; fv('aErr').textContent = ''; fv('aTq').value = '';
+  aMem = m; fv('adlgT').textContent = 'Assign standards to ' + m.name; fv('aErr').textContent = ''; fv('aTq').value = ''; fv('aAll').textContent = 'Select all';
   const list = toData(ALL), has = new Set(m.codes);
   let html = '', lastA = null;
   for (const d of list) {
@@ -1245,7 +1245,10 @@ fv('aTq').addEventListener('input', () => {
     const hit = !qq || labels.some(l => l.textContent.toLowerCase().includes(qq));
     g.hidden = !hit;
   });
+  fv('aAll').textContent = qq ? 'Select shown' : 'Select all';
 });
+// Ticks every standard (so each comes with all its sub-standards), or only the ones the filter shows.
+fv('aAll').addEventListener('click', () => { aTree.querySelectorAll('.grp:not([hidden]) input:not([data-p])').forEach(cb => cb.checked = true); aSync(); });
 fv('aClear').addEventListener('click', () => { aTree.querySelectorAll('input').forEach(cb => cb.checked = false); aSync(); });
 fv('aCancel').addEventListener('click', () => adlg.close());
 fv('adlgF').addEventListener('submit', async e => {
